@@ -10,11 +10,11 @@ package su.sadrobot.yashlang;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.ComponentName;
@@ -51,7 +51,6 @@ import androidx.media3.ui.PlayerView;
 import su.sadrobot.yashlang.controller.StreamHelper;
 import su.sadrobot.yashlang.controller.VideoItemActions;
 import su.sadrobot.yashlang.model.PlaylistInfo;
-import su.sadrobot.yashlang.model.StreamCache;
 import su.sadrobot.yashlang.model.VideoItem;
 import su.sadrobot.yashlang.player.RecommendationsProvider;
 import su.sadrobot.yashlang.player.RecommendationsProviderFactory;
@@ -1095,7 +1094,7 @@ public class WatchVideoActivity extends AppCompatActivity {
                         playerService.getCurrentVideo().getPlaybackStreams().getVideoStream().getResolution() +
                                 (!playerService.getCurrentVideo().getPlaybackStreams().getVideoStream().isOnline() ?
                                         " " + getString(R.string.icon_offline) : "") +
-                                (playerService.getCurrentVideo().getPlaybackStreams().getVideoStream().getStreamType() == StreamCache.StreamType.VIDEO &&
+                                (playerService.getCurrentVideo().getPlaybackStreams().getVideoStream().getStreamType() == StreamHelper.StreamType.VIDEO &&
                                         playerService.getCurrentVideo().getPlaybackStreams().getAudioStream() == null ? " " + getString(R.string.icon_no_sound) : "") +
                                 (!playerService.getCurrentVideo().getPlaybackStreams().getVideoStream().isOnline() &&
                                         playerService.getCurrentVideo().getPlaybackStreams().getAudioStream() != null &&

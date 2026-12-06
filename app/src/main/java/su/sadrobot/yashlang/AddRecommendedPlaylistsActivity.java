@@ -10,11 +10,11 @@ package su.sadrobot.yashlang;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 
@@ -79,8 +79,17 @@ public class AddRecommendedPlaylistsActivity extends AppCompatActivity {
             final List<PlaylistInfo> loadedPlaylists = DataIO.loadPlaylistsFromJSON(loadedFileContent);
 
             final List<PlaylistInfo> plList = new ArrayList<>();
-            plList.addAll(loadedPlaylists);
             if (ConfigOptions.DEVEL_MODE_ON) {
+                plList.add(new PlaylistInfo("Blender Open Movies (inner apk - local 4devel)",
+                        "jar:file:/su/sadrobot/yashlang/data/blender-open-movies-4devel.json",
+                        "https://video.blender.org/lazy-static/avatars/df50b04c-67e0-4317-822a-be1f1a2d85d3.png",
+                        PlaylistInfo.PlaylistType.YASHLANG_JSON_PLAYLIST));
+
+                plList.add(new PlaylistInfo("Blender Open Movies (pastebin)",
+                        "https://pastebin.com/pwB1Ck1W",
+                        "https://video.blender.org/lazy-static/avatars/df50b04c-67e0-4317-822a-be1f1a2d85d3.png",
+                        PlaylistInfo.PlaylistType.YASHLANG_JSON_PLAYLIST));
+
                 plList.add(new PlaylistInfo("Фонд Рабочей Академии",
                         "https://www.youtube.com/user/fondrabakademii",
                         "https://yt3.ggpht.com/a/AGF-l78g2YdH_JzOK91UMTfXqI4CYR2IxMHxSnFhyw=s240-c-k-c0xffffffff-no-rj-mo",
@@ -91,7 +100,7 @@ public class AddRecommendedPlaylistsActivity extends AppCompatActivity {
                         "https://video.ploud.fr/lazy-static/avatars/f0f4e02e-91e7-437c-9c35-b9d34177818b.jpg",
                         PlaylistInfo.PlaylistType.PT_USER));
             }
-
+            plList.addAll(loadedPlaylists);
             final String recommendedPlaylistsJson = DataIO.exportPlaylistsToJSON(plList).toString();
 
             final Intent intent = new Intent(AddRecommendedPlaylistsActivity.this, ImportPlaylistsActivity.class);

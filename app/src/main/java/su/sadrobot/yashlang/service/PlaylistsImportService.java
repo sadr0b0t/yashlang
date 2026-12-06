@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.service;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.app.Notification;
@@ -105,7 +105,7 @@ public class PlaylistsImportService extends Service {
     private final Map<Long, PlaylistImportTask> importTaskMap = new ConcurrentHashMap<>();
     private PlaylistImportTask activeImportTask = null;
 
-    // Импортировать - скачивать и добавлять в  базу, - плейлисты последовательно в одном потоке.
+    // Импортировать - скачивать и добавлять в базу, - плейлисты последовательно в одном потоке.
     // Если скачивать параллельно еще ок, параллельные длинные транзакции уже не получится сделать
     private final ExecutorService importTaskExecutor = Executors.newSingleThreadExecutor();
 
@@ -666,7 +666,7 @@ public class PlaylistsImportService extends Service {
             @Override
             public void run() {
                 final long playlistId = ContentLoader.getInstance().addPlaylist(PlaylistsImportService.this,
-                        playlistUrl, taskController);
+                        playlistInfoDisplayCacheType, playlistUrl, taskController);
                 playlistInfo.setId(playlistId);
             }
         });

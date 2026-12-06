@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.view;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.Context;
@@ -28,7 +28,6 @@ import java.util.List;
 
 import su.sadrobot.yashlang.R;
 import su.sadrobot.yashlang.controller.StreamHelper;
-import su.sadrobot.yashlang.model.StreamCache;
 
 public class StreamInfoArrayAdapter extends BaseAdapter {
     // https://developer.android.com/reference/android/widget/BaseAdapter
@@ -58,8 +57,8 @@ public class StreamInfoArrayAdapter extends BaseAdapter {
                     stream.getFormatName() +
                     (!stream.isOnline() ? " [" + context.getString(R.string.icon_offline) + " " +
                             context.getString(R.string.offline).toUpperCase() + "]" : "") +
-                    (stream.getStreamType() == StreamCache.StreamType.BOTH ?
-                            " [" + StreamCache.StreamType.VIDEO.name() + "+" + StreamCache.StreamType.AUDIO + "]" : "");
+                    (stream.getStreamType() == StreamHelper.StreamType.BOTH ?
+                            " [" + StreamHelper.StreamType.VIDEO.name() + "+" + StreamHelper.StreamType.AUDIO + "]" : "");
             textTxt.setText(streamInfoStr);
         }
 
@@ -83,8 +82,8 @@ public class StreamInfoArrayAdapter extends BaseAdapter {
                     stream.getFormatName() +
                     (!stream.isOnline() ? " [" + context.getString(R.string.icon_offline) + " " +
                             context.getString(R.string.offline).toUpperCase() + "]" : "") +
-                    (stream.getStreamType() == StreamCache.StreamType.BOTH ?
-                            " [" + StreamCache.StreamType.VIDEO.name() + "+" + StreamCache.StreamType.AUDIO + "]" : "");
+                    (stream.getStreamType() == StreamHelper.StreamType.BOTH ?
+                            " [" + StreamHelper.StreamType.VIDEO.name() + "+" + StreamHelper.StreamType.AUDIO + "]" : "");
             textTxt.setText(streamInfoStr);
         }
 

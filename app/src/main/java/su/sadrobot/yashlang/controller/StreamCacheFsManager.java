@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.controller;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.Context;
@@ -82,7 +82,7 @@ public class StreamCacheFsManager {
         final String filename = streamCache.getVideoId() + "-" +
                 UUID.randomUUID().toString() + "-" +
                 streamCache.getStreamFormat() + "-" +
-                streamCache.getStreamRes() +
+                streamCache.getStreamResolution() +
                 "." + fileExt;
 
         return filename;
@@ -103,7 +103,7 @@ public class StreamCacheFsManager {
     public static long getDownloadedFileSize(final Context context, final StreamCache streamCache) {
         final File cacheFile;
 
-        if(streamCache.isDownloaded()) {
+        if (streamCache.isDownloaded()) {
             cacheFile = getFileForStream(context, streamCache);
         } else {
             cacheFile = getPartFileForStream(context, streamCache);
@@ -158,7 +158,7 @@ public class StreamCacheFsManager {
                 }
             }
         }
-        return  cacheSize;
+        return cacheSize;
     }
 
     public static long getStreamCacheUnfinishedPartsFsSize(final Context context) {
@@ -174,7 +174,7 @@ public class StreamCacheFsManager {
                 }
             }
         }
-        return  cachePartSize;
+        return cachePartSize;
     }
 
     public static long getUnmanagedFilesFsSize(final Context context) {

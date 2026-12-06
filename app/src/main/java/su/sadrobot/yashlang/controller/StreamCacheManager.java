@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.controller;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.Context;
@@ -64,9 +64,9 @@ public class StreamCacheManager {
                     final StreamCache streamCache = new StreamCache();
                     streamCache.setVideoId(videoItem.getId());
                     streamCache.setStreamType(videoStream.getStreamType());
-                    streamCache.setStreamRes(videoStream.getResolution());
-                    streamCache.setStreamFormat(videoStream.getFormatName());
-                    streamCache.setStreamMimeType(videoStream.getFormatMimeType());
+                    streamCache.setStreamResolution(videoStream.getResolution());
+                    streamCache.setStreamFormatName(videoStream.getFormatName());
+                    streamCache.setStreamFormatMimeType(videoStream.getFormatMimeType());
                     streamCache.setStreamFormatSuffix(videoStream.getFormatSuffix());
                     streamCache.setDownloaded(false);
 
@@ -81,7 +81,7 @@ public class StreamCacheManager {
                     final StreamCache audioStreamCache = new StreamCache();
                     audioStreamCache.setVideoId(videoItem.getId());
                     audioStreamCache.setStreamType(audioStream.getStreamType());
-                    audioStreamCache.setStreamRes(audioStream.getResolution());
+                    audioStreamCache.setStreamResolution(audioStream.getResolution());
                     audioStreamCache.setStreamFormat(audioStream.getFormatName());
                     audioStreamCache.setStreamMimeType(audioStream.getFormatMimeType());
                     audioStreamCache.setStreamFormatSuffix(audioStream.getFormatSuffix());

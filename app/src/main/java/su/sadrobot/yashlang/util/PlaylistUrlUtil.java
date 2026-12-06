@@ -10,13 +10,17 @@ package su.sadrobot.yashlang.util;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
+
+import android.content.Context;
+
+import su.sadrobot.yashlang.R;
 
 public class PlaylistUrlUtil {
 
@@ -25,25 +29,25 @@ public class PlaylistUrlUtil {
         // https://www.youtube.com/c/eralash
         // https://www.youtube.com/user/TVSmeshariki
 
-        // обратить внимание: варианты  плейлистов youtube.com/user/ и youtube.com/c/ не обязательно взаимозаменяемые
+        // обратить внимание: варианты плейлистов youtube.com/user/ и youtube.com/c/ не обязательно взаимозаменяемые
         // например: www.youtube.com/user/Soyuzmultfilm и www.youtube.com/c/Soyuzmultfilm - разные пользователи
         // или: https://www.youtube.com/c/eralash есть, а https://www.youtube.com/user/eralash вообще не существует
         // (но иногда совпадают)
         // 2023: новый формат адреса пользователя: https://www.youtube.com/@eralash
-        return url.contains("youtube.com/user/") || url.contains("youtube.com/c/") || url.contains("youtube.com/@");
+        return url != null && (url.contains("youtube.com/user/") || url.contains("youtube.com/c/") || url.contains("youtube.com/@"));
     }
 
     public static boolean isYtChannel(final String url) {
         // например:
         // https://www.youtube.com/channel/UCrlFHstLFNA_HsIV7AveNzA
-        return url.contains("youtube.com/channel/");
+        return url != null && url.contains("youtube.com/channel/");
     }
 
     public static boolean isYtPlaylist(final String url) {
         // например:
         // https://www.youtube.com/playlist?list=PL7DB3215F59FB91BE
         // https://www.youtube.com/watch?v=5NXpdxG4j5k&list=PLt6kNtUbjfc_YA0YmmyQP6ByXKa3u4388
-        return url.contains("youtube.com") && url.contains("list=");
+        return url != null && url.contains("youtube.com") && url.contains("list=");
     }
 
     public static boolean isPtUser(final String url) {
@@ -60,8 +64,8 @@ public class PlaylistUrlUtil {
         // новый вариант: https://mult.sadrobot.su/a/sadrobot/videos
 
         // https://docs.oracle.com/javase/10/docs/api/java/util/regex/Pattern.html
-        return url.matches(".+/accounts/.+/videos(\\?.+)?") ||
-                url.matches(".+/a/.+/videos(\\?.+)?");
+        return url != null && (url.matches(".+/accounts/.+/videos(\\?.+)?") ||
+                url.matches(".+/a/.+/videos(\\?.+)?"));
     }
 
     public static boolean isPtChannel(final String url) {
@@ -78,8 +82,8 @@ public class PlaylistUrlUtil {
         // новый вариант: https://mult.sadrobot.su/c/miscmults/videos
 
         // https://docs.oracle.com/javase/10/docs/api/java/util/regex/Pattern.html
-        return url.matches(".+/video-channels/.+/videos(\\?.+)?") ||
-                url.matches(".+/c/.+/videos(\\?.+)?");
+        return url != null && (url.matches(".+/video-channels/.+/videos(\\?.+)?") ||
+                url.matches(".+/c/.+/videos(\\?.+)?"));
     }
 
     public static boolean isPtPlaylist(final String url) {
@@ -89,14 +93,15 @@ public class PlaylistUrlUtil {
         // https://peertube.ch/videos/watch/playlist/3e46da13-20ed-4ad3-92d0-9f8dbb08fb95?playlistPosition=1
 
         // https://docs.oracle.com/javase/10/docs/api/java/util/regex/Pattern.html
-        return url.matches(".+/videos/watch/playlist/.+");
+        return url != null && (url.matches(".+/videos/watch/playlist/.+") ||
+                url.matches(".+/w/p/.+"));
     }
 
 
     public static boolean isYtVideo(final String url) {
         // например:
         // https://www.youtube.com/watch?v=Tb8jSMhTK0s
-        return url.startsWith("https://www.youtube.com/watch?v=");
+        return url != null && url.startsWith("https://www.youtube.com/watch?v=");
     }
 
     public static boolean isPtVideo(final String url) {
@@ -104,16 +109,21 @@ public class PlaylistUrlUtil {
         // https://open.tube/videos/watch/0e8f12de-da85-4f10-bb0b-673680e38f61
 
         // https://docs.oracle.com/javase/10/docs/api/java/util/regex/Pattern.html
-        return url.matches(".+/videos/watch/.+");
+        return url != null && url.matches(".+/videos/watch/.+");
     }
 
     /**
-     * Удалить "https://" и "www." из адреса для краткости и красоты
+     * Удалить "https://" и "www." из адреса для краткости и красоты.
+     * Если url null или пустой, вернуть текст для плашки с сообщением "<local>"
      * @param url
      * @return
      */
-    public static String cleanupUrl(final String url) {
-        return url.replaceFirst("https://", "").replaceFirst("www.", "");
+    public static String cleanupUrl(final Context context, final String url) {
+        if (url == null || url.trim().isEmpty()) {
+            return context.getString(R.string.playlist_info_url_null);
+        } else {
+            return url.replaceFirst("https://", "").replaceFirst("www.", "");
+        }
     }
 
     /**

@@ -10,11 +10,11 @@ package su.sadrobot.yashlang;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 
@@ -407,14 +407,17 @@ public class ImportPlaylistsActivity extends AppCompatActivity {
             @Override
             public void run() {
 
-                for (final PlaylistInfo plInfo : new ArrayList<>(playlistsToAdd)) {
+                for (final PlaylistInfo plInfo : new ArrayList<>(recommendedPlaylists)) {
                     try {
-                        final PlaylistInfo plInfo_ = ContentLoader.getInstance().getPlaylistInfo(plInfo.getUrl());
-                        System.out.println(plInfo_.getName());
-                        System.out.println(plInfo_.getUrl());
-                        System.out.println(plInfo_.getThumbUrl());
-                        System.out.println(plInfo_.getType());
-                    } catch (IOException | ExtractionException e) {
+                        final PlaylistInfo.PlaylistType _plType =
+                                ContentLoader.getInstance().detectPlaylistTypeFromUrl(plInfo.getUrl());
+                        final PlaylistInfo _plInfo = ContentLoader.getInstance().getPlaylistInfo(
+                                ImportPlaylistsActivity.this, _plType, plInfo.getUrl());
+                        System.out.println(_plInfo.getName());
+                        System.out.println(_plInfo.getUrl());
+                        System.out.println(_plInfo.getThumbUrl());
+                        System.out.println(_plInfo.getType());
+                    } catch (IOException | ExtractionException | JSONException e) {
                         e.printStackTrace();
                     }
                 }

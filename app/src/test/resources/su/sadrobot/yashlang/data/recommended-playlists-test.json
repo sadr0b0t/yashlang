@@ -1,0 +1,72 @@
+{
+  "playlists": [
+    {
+      "_ignore": "true",
+      "_comment": "// YaShlang JSON"
+    },
+
+    {
+      "name": "Blender Open Movies (inner apk - local 4devel)",
+      "url": "jar:file:/su/sadrobot/yashlang/data/blender-open-movies-4devel.json",
+      "thumb_url": "https://video.blender.org/lazy-static/avatars/df50b04c-67e0-4317-822a-be1f1a2d85d3.png",
+      "type": "YASHLANG_JSON_PLAYLIST"
+    },
+
+    {
+      "name": "Blender Open Movies (pastebin)",
+      "url": "https://pastebin.com/pwB1Ck1W",
+      "thumb_url": "https://video.blender.org/lazy-static/avatars/df50b04c-67e0-4317-822a-be1f1a2d85d3.png",
+      "type": "YASHLANG_JSON_PLAYLIST"
+    },
+
+    {
+      "_ignore": "true",
+      "_comment": "// PeerTube"
+    },
+    {
+      "name": "Main Blender channel",
+      "url": "https://video.blender.org/c/blender_channel/videos",
+      "thumb_url": "https://video.blender.org/lazy-static/avatars/f955c809-9ff8-4152-9a9e-da60cfda75b2.png",
+      "type": "PT_CHANNEL"
+    },
+
+    {
+      "_ignore": "true",
+      "_comment": "// YouTube",
+
+      "_comment1": [
+        "// Замечание: размер иконки канала YouTube можно задавать любой вообще в параметре: *=s240-*",
+        "// (например: *=s240-* или *=s160-*)",
+        "// У нас иконки примерно 100x100 везде, но будем брать с запасом 240x240, чтобы хайрез"
+      ]
+    },
+
+    {
+      "name": "Спокойной ночи, малыши!",
+      "url": "https://www.youtube.com/channel/UCoVS2PU1QJpXrO9oTyke2cw",
+      "thumb_url": "https://yt3.googleusercontent.com/a/AGF-l7_uiPDLitSDNNS9ehGNte53CdDDml2D7lK99g=s240-c-k-c0xffffffff-no-rj-mo",
+      "type": "YT_CHANNEL"
+    },
+
+    {
+      "name": "TVSmeshariki",
+      "url": "https://www.youtube.com/user/TVSmeshariki",
+      "thumb_url": "https://yt3.googleusercontent.com/a/AGF-l7_2xR6oqSIrUzTH_LzZdBXwyFPCPtM0SKKsBQ=s240-c-k-c0xffffffff-no-rj-mo",
+      "type": "YT_USER"
+    },
+
+    {
+      "name": "Киножурнал Ералаш",
+      "url": "https://www.youtube.com/c/eralash",
+      "thumb_url": "https://yt3.googleusercontent.com/a/AATXAJyrcud4u0wZRamlOQyHYV0pREVXNpPFfgs9dYec0g=s240-c-k-c0x00ffffff-no-rj",
+      "type": "YT_USER"
+    },
+
+    {
+      "name": "Про Федора Стрельца мультфильм Мельница",
+      "url": "https://www.youtube.com/playlist?list=PLtKdhsLNywCB5IeMoN6yxHmvuxe-CyCzS",
+      "thumb_url": "https://i.ytimg.com/vi/KF0B5PeFRgU/hqdefault.jpg",
+      "type": "YT_PLAYLIST"
+    }
+  ]
+}

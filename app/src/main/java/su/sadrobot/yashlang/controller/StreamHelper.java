@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.controller;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.Context;
@@ -32,14 +32,19 @@ import java.util.List;
 
 import su.sadrobot.yashlang.ConfigOptions;
 import su.sadrobot.yashlang.model.StreamCache;
+import su.sadrobot.yashlang.model.StreamSource;
 import su.sadrobot.yashlang.model.VideoDatabase;
 import su.sadrobot.yashlang.model.VideoItem;
 
 public class StreamHelper {
 
+    public enum StreamType {
+        VIDEO, AUDIO, BOTH
+    }
+
     public static class StreamInfo {
 
-        private StreamCache.StreamType streamType;
+        private StreamType streamType;
 
         private boolean online;
 
@@ -56,7 +61,7 @@ public class StreamHelper {
         private String url;
 
         StreamInfo(
-                final StreamCache.StreamType streamType,
+                final StreamType streamType,
                 final boolean online,
                 final String resolution,
                 final String quality,
@@ -77,9 +82,9 @@ public class StreamHelper {
         public StreamInfo(final VideoStream videoStream) {
             this.online = true;
             if(videoStream.isVideoOnly) {
-                this.streamType = StreamCache.StreamType.VIDEO;
+                this.streamType = StreamType.VIDEO;
             } else {
-                this.streamType = StreamCache.StreamType.BOTH;
+                this.streamType = StreamType.BOTH;
             }
             this.formatName = videoStream.getFormat().getName();
             this.formatMimeType = videoStream.getFormat().getMimeType();
@@ -91,7 +96,7 @@ public class StreamHelper {
 
         public StreamInfo(final AudioStream audioStream) {
             this.online = true;
-            this.streamType = StreamCache.StreamType.AUDIO;
+            this.streamType = StreamType.AUDIO;
             this.formatName = audioStream.getFormat().getName();
             this.formatMimeType = audioStream.getFormat().getMimeType();
             this.formatSuffix = audioStream.getFormat().getSuffix();
@@ -103,14 +108,22 @@ public class StreamHelper {
         public StreamInfo(final Context context, final StreamCache streamCache) throws MalformedURLException {
             this.online = false;
             this.streamType = streamCache.getStreamTypeEnum();
-            this.formatName = streamCache.getStreamFormat();
-            this.formatMimeType = streamCache.getStreamMimeType();
+            this.formatName = streamCache.getStreamFormatName();
+            this.formatMimeType = streamCache.getStreamFormatMimeType();
             this.formatSuffix = streamCache.getStreamFormatSuffix();
-            this.resolution = streamCache.getStreamRes();
+            this.resolution = streamCache.getStreamResolution();
             this.url = StreamCacheFsManager.getFileForStream(context, streamCache).toURI().toURL().toString();
         }
 
-        public StreamCache.StreamType getStreamType() {
+        public StreamInfo(final StreamSource streamSource) {
+            this.online = true;
+            this.streamType = streamSource.getStreamTypeEnum();
+            this.formatName = streamSource.getFormatName();
+            this.resolution = streamSource.getResolution();
+            this.url = streamSource.getUrl();
+        }
+
+        public StreamType getStreamType() {
             return streamType;
         }
 
@@ -144,13 +157,16 @@ public class StreamHelper {
     }
 
     public static class StreamSources {
-        private List<StreamInfo> videoStreams;
-        private List<StreamInfo> audioStreams;
+        private List<StreamInfo> videoStreams = new ArrayList<>();
+        private List<StreamInfo> audioStreams = new ArrayList<>();
         public final List<Exception> problems = new ArrayList<>();
 
+        public StreamSources() {
+        }
+
         public StreamSources(final List<StreamInfo> videoStreams, final List<StreamInfo> audioStreams) {
-            this.videoStreams = videoStreams;
-            this.audioStreams = audioStreams;
+            this.videoStreams.addAll(videoStreams);
+            this.audioStreams.addAll(audioStreams);
         }
 
         public List<StreamInfo> getVideoStreams() {
@@ -190,7 +206,6 @@ public class StreamHelper {
      * Добыть потоки для ролика - онлайн (по url через NewPipeExtractor)
      *
      * @param videoItem
-     *
      * @return
      */
     public static StreamHelper.StreamSources fetchOnlineStreams(final VideoItem videoItem) {
@@ -223,14 +238,13 @@ public class StreamHelper {
     }
 
     /**
-     * Добыть потоки для ролика - локальные (из базы данных)
+     * Добыть потоки для ролика - локальный кэш (из базы данных)
      *
      * @param context
      * @param videoItem
-     *
      * @return
      */
-    public static StreamHelper.StreamSources fetchOfflineStreams(
+    public static StreamHelper.StreamSources fetchOfflineCacheStreams(
             final Context context, final VideoItem videoItem) {
         final List<StreamInfo> allVideoStreams = new ArrayList<>();
         final List<StreamInfo> allAudioStreams = new ArrayList<>();
@@ -241,7 +255,7 @@ public class StreamHelper {
         for (final StreamCache streamCache : streamCacheList) {
             try {
                 final StreamInfo streamInfo = new StreamInfo(context, streamCache);
-                if (streamCache.getStreamTypeEnum() != StreamCache.StreamType.AUDIO) {
+                if (streamInfo.getStreamType() != StreamType.AUDIO) {
                     // VIDEO или BOTH
                     allVideoStreams.add(streamInfo);
                 } else {
@@ -254,6 +268,35 @@ public class StreamHelper {
 
         final StreamHelper.StreamSources streamSources = new StreamSources(allVideoStreams, allAudioStreams);
         streamSources.problems.addAll(problems);
+        return streamSources;
+    }
+
+    /**
+     * Добыть потоки для ролика - из базы данных
+     *
+     * @param videoItem
+     * @return
+     */
+    public static StreamHelper.StreamSources fetchDbStreams(final Context context, final VideoItem videoItem) {
+        final List<StreamInfo> allVideoStreams = new ArrayList<>();
+        final List<StreamInfo> allAudioStreams = new ArrayList<>();
+
+        // потоки для видео из базы данных (в общем случае могут быть онлайн или оффлайн)
+        if (videoItem.getId() != VideoItem.ID_NONE) {
+            final List<StreamSource> streamSources =
+                    VideoDatabase.getDbInstance(context).streamSourceDao().getAllStreamsForVideoItem(videoItem.getId());
+            for (final StreamSource streamSource : streamSources) {
+                final StreamInfo streamInfo = new StreamInfo(streamSource);
+                if (streamInfo.getStreamType() != StreamType.AUDIO) {
+                    // VIDEO или BOTH
+                    allVideoStreams.add(streamInfo);
+                } else {
+                    allAudioStreams.add(streamInfo);
+                }
+            }
+        }
+
+        final StreamHelper.StreamSources streamSources = new StreamSources(allVideoStreams, allAudioStreams);
         return streamSources;
     }
 
@@ -271,12 +314,17 @@ public class StreamHelper {
         final List<StreamInfo> allAudioStreams = new ArrayList<>();
         final List<Exception> problems = new ArrayList<>();
 
-        final StreamHelper.StreamSources offlineStreamSources = fetchOfflineStreams(context, videoItem);
+        final StreamHelper.StreamSources offlineStreamSources = fetchOfflineCacheStreams(context, videoItem);
         allVideoStreams.addAll(offlineStreamSources.getVideoStreams());
         allAudioStreams.addAll(offlineStreamSources.getAudioStreams());
         problems.addAll(offlineStreamSources.problems);
 
         if (!ConfigOptions.getOfflineModeOn(context)) {
+            final StreamHelper.StreamSources dbStreamSources = fetchDbStreams(context, videoItem);
+            allVideoStreams.addAll(dbStreamSources.getVideoStreams());
+            allAudioStreams.addAll(dbStreamSources.getAudioStreams());
+            problems.addAll(dbStreamSources.problems);
+
             final StreamHelper.StreamSources onlineStreamSources = fetchOnlineStreams(videoItem);
             allVideoStreams.addAll(onlineStreamSources.getVideoStreams());
             allAudioStreams.addAll(onlineStreamSources.getAudioStreams());
@@ -332,9 +380,9 @@ public class StreamHelper {
                     return -1;
                 } else if (o1.isOnline() && !o2.isOnline()) {
                     return 1;
-                } else if (o1.getStreamType() == StreamCache.StreamType.BOTH && o2.getStreamType() != StreamCache.StreamType.BOTH) {
+                } else if (o1.getStreamType() == StreamType.BOTH && o2.getStreamType() != StreamType.BOTH) {
                     return -1;
-                } else if (o1.getStreamType() != StreamCache.StreamType.BOTH && o2.getStreamType() == StreamCache.StreamType.BOTH) {
+                } else if (o1.getStreamType() != StreamType.BOTH && o2.getStreamType() == StreamType.BOTH) {
                     return 1;
                 } else {
                     return 0;
@@ -402,9 +450,9 @@ public class StreamHelper {
                     return -1;
                 } else if (o1.isOnline() && !o2.isOnline()) {
                     return 1;
-                } else if (o1.getStreamType() == StreamCache.StreamType.BOTH && o2.getStreamType() != StreamCache.StreamType.BOTH) {
+                } else if (o1.getStreamType() == StreamType.BOTH && o2.getStreamType() != StreamType.BOTH) {
                     return -1;
-                } else if (o1.getStreamType() != StreamCache.StreamType.BOTH && o2.getStreamType() == StreamCache.StreamType.BOTH) {
+                } else if (o1.getStreamType() != StreamType.BOTH && o2.getStreamType() == StreamType.BOTH) {
                     return 1;
                 } else {
                     return 0;
@@ -443,9 +491,9 @@ public class StreamHelper {
                     return -1;
                 } else if (o1.isOnline() && !o2.isOnline()) {
                     return 1;
-                } else if (o1.getStreamType() == StreamCache.StreamType.BOTH && o2.getStreamType() != StreamCache.StreamType.BOTH) {
+                } else if (o1.getStreamType() == StreamType.BOTH && o2.getStreamType() != StreamType.BOTH) {
                     return -1;
-                } else if (o1.getStreamType() != StreamCache.StreamType.BOTH && o2.getStreamType() == StreamCache.StreamType.BOTH) {
+                } else if (o1.getStreamType() != StreamType.BOTH && o2.getStreamType() == StreamType.BOTH) {
                     return 1;
                 } else {
                     return 0;
@@ -497,11 +545,11 @@ public class StreamHelper {
                             return -1;
                         } else if (o1.isOnline() && !o2.isOnline()) {
                             return 1;
-                        } else if (o1.getStreamType() == StreamCache.StreamType.BOTH &&
-                                o2.getStreamType() != StreamCache.StreamType.BOTH) {
+                        } else if (o1.getStreamType() == StreamType.BOTH &&
+                                o2.getStreamType() != StreamType.BOTH) {
                             return -1;
-                        } else if (o1.getStreamType() != StreamCache.StreamType.BOTH &&
-                                o2.getStreamType() == StreamCache.StreamType.BOTH) {
+                        } else if (o1.getStreamType() != StreamType.BOTH &&
+                                o2.getStreamType() == StreamType.BOTH) {
                             return 1;
                         } else {
                             return 0;
@@ -546,11 +594,11 @@ public class StreamHelper {
                             return -1;
                         } else if (o1.isOnline() && !o2.isOnline()) {
                             return 1;
-                        } else if (o1.getStreamType() == StreamCache.StreamType.BOTH &&
-                                o2.getStreamType() != StreamCache.StreamType.BOTH) {
+                        } else if (o1.getStreamType() == StreamType.BOTH &&
+                                o2.getStreamType() != StreamType.BOTH) {
                             return -1;
-                        } else if (o1.getStreamType() != StreamCache.StreamType.BOTH &&
-                                o2.getStreamType() == StreamCache.StreamType.BOTH) {
+                        } else if (o1.getStreamType() != StreamType.BOTH &&
+                                o2.getStreamType() == StreamType.BOTH) {
                             return 1;
                         } else {
                             return 0;
@@ -669,8 +717,8 @@ public class StreamHelper {
                     // нашли еще один оффлайн-поток и его разрешение больше, чем у предыдущего
                     _videoStream = _stream;
                 } else if (resolutionToInt(_stream.getResolution()) == resolutionToInt(_videoStream.getResolution()) &&
-                        _stream.getStreamType() == StreamCache.StreamType.BOTH &&
-                        _videoStream.getStreamType() != StreamCache.StreamType.BOTH) {
+                        _stream.getStreamType() == StreamType.BOTH &&
+                        _videoStream.getStreamType() != StreamType.BOTH) {
                     // нашли еще один оффлайн-поток с таким же разрешением, как у предыдущего найденного,
                     // но у него совмещены дорожки аудио и видео, а у предыдущго не были совмещены
                     // (в принципе, если совмещены у обоих, то без раницы, какой выбрать)
@@ -723,7 +771,7 @@ public class StreamHelper {
         // если поток видео совмещен с аудио, возвращаем null,
         // если не совмещен, то просто берем первый элемент в списке аудио
         // (список предварительно сортируем как надо)
-        return (currVideoStream == null || currVideoStream.getStreamType() == StreamCache.StreamType.VIDEO) &&
+        return (currVideoStream == null || currVideoStream.getStreamType() == StreamType.VIDEO) &&
                 sortedStreams.size() > 0 ? sortedStreams.get(0) : null;
     }
 
@@ -744,7 +792,7 @@ public class StreamHelper {
         // удалим потоки только видео
         final List<StreamInfo> videoOnlyStreams = new ArrayList<>();
         for (final StreamInfo stream : streams) {
-            if (stream.getStreamType() == StreamCache.StreamType.VIDEO) {
+            if (stream.getStreamType() == StreamType.VIDEO) {
                 videoOnlyStreams.add(stream);
             }
         }
@@ -764,14 +812,14 @@ public class StreamHelper {
                     return -1;
                 } else if (o1.isOnline() && !o2.isOnline()) {
                     return 1;
-                } else if (o1.getStreamType() == StreamCache.StreamType.AUDIO && o2.getStreamType() == StreamCache.StreamType.BOTH) {
+                } else if (o1.getStreamType() == StreamType.AUDIO && o2.getStreamType() == StreamType.BOTH) {
                     return -1;
-                } else if (o1.getStreamType() == StreamCache.StreamType.BOTH && o2.getStreamType() == StreamCache.StreamType.AUDIO) {
+                } else if (o1.getStreamType() == StreamType.BOTH && o2.getStreamType() == StreamType.AUDIO) {
                     return 1;
-                } else if (o1.getStreamType() == StreamCache.StreamType.AUDIO && o2.getStreamType() == StreamCache.StreamType.AUDIO) {
+                } else if (o1.getStreamType() == StreamType.AUDIO && o2.getStreamType() == StreamType.AUDIO) {
                     // аудио - наилучшее (всё равно много не займет)
                     return -(resolutionToInt(o1.getResolution()) - resolutionToInt(o2.getResolution()));
-                } else if (o1.getStreamType() == StreamCache.StreamType.BOTH && o2.getStreamType() == StreamCache.StreamType.BOTH) {
+                } else if (o1.getStreamType() == StreamType.BOTH && o2.getStreamType() == StreamType.BOTH) {
                     // поток видео+аудино - наихудший (поэкономить трафик)
                     return (resolutionToInt(o1.getResolution()) - resolutionToInt(o2.getResolution()));
                 } else {
@@ -891,11 +939,11 @@ public class StreamHelper {
 
     public static StreamInfo findStreamByParams(
             final StreamHelper.StreamSources streamSources,
-            final StreamCache.StreamType streamType,
+            final StreamType streamType,
             final String resolution,
             final String formatName) {
         StreamInfo streamInfo = null;
-        if (streamType == StreamCache.StreamType.VIDEO || streamType == StreamCache.StreamType.BOTH) {
+        if (streamType == StreamType.VIDEO || streamType == StreamType.BOTH) {
             for (final StreamInfo _streamInfo : streamSources.getVideoStreams()) {
                 if (_streamInfo.getStreamType() == streamType &&
                         _streamInfo.getResolution().equals(resolution) &&
@@ -904,7 +952,7 @@ public class StreamHelper {
                     break;
                 }
             }
-        } else if (streamType == StreamCache.StreamType.AUDIO) {
+        } else if (streamType == StreamType.AUDIO) {
             for (final StreamInfo _streamInfo : streamSources.getAudioStreams()) {
                 if (_streamInfo.getStreamType() == streamType &&
                         _streamInfo.getResolution().equals(resolution) &&

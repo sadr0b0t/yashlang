@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.model;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.graphics.Bitmap;
@@ -28,7 +28,7 @@ import androidx.room.PrimaryKey;
 public class PlaylistInfo {
 
     public enum PlaylistType {
-        YT_USER, YT_CHANNEL, YT_PLAYLIST, PT_USER, PT_CHANNEL, PT_PLAYLIST
+        YT_USER, YT_CHANNEL, YT_PLAYLIST, PT_USER, PT_CHANNEL, PT_PLAYLIST, YASHLANG_JSON_PLAYLIST
     }
 
     /**
@@ -127,6 +127,10 @@ public class PlaylistInfo {
 
     public String getType() {
         return type;
+    }
+
+    public PlaylistType getTypeEnum() {
+        return PlaylistType.valueOf(type);
     }
 
     public void setType(String type) {

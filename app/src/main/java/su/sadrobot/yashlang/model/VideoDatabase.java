@@ -10,14 +10,18 @@ package su.sadrobot.yashlang.model;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteCursorDriver;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteQuery;
 
 import androidx.room.Database;
 import androidx.room.Room;
@@ -28,8 +32,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import su.sadrobot.yashlang.ConfigOptions;
 
 
-@Database(entities = {VideoItem.class, PlaylistInfo.class, StreamCache.class,
-        Profile.class, ProfilePlaylists.class, ProfileNfcTags.class}, version = 6)
+@Database(entities = {VideoItem.class, PlaylistInfo.class,
+        StreamSource.class, StreamCache.class,
+        Profile.class, ProfilePlaylists.class, ProfileNfcTags.class}, version = 7)
 public abstract class VideoDatabase extends RoomDatabase {
     private static volatile VideoDatabase INSTANCE;
 
@@ -39,6 +44,8 @@ public abstract class VideoDatabase extends RoomDatabase {
     public abstract PlaylistInfoDao playlistInfoDao();
     public abstract ProfileDao profileDao();
     public abstract StreamCacheDao streamCacheDao();
+    public abstract StreamSourceDao streamSourceDao();
+
 
     public abstract VideoItemPubListsDao videoItemPubListsDefaultDao();
     public abstract VideoItemPubListsOfflineDao videoItemPubListsOfflineDao();
@@ -73,6 +80,7 @@ public abstract class VideoDatabase extends RoomDatabase {
                             .addMigrations(MIGRATION_3_4)
                             .addMigrations(MIGRATION_4_5)
                             .addMigrations(MIGRATION_5_6)
+                            .addMigrations(MIGRATION_6_7)
                             //.fallbackToDestructiveMigration()
                             //.allowMainThreadQueries()
                             .build();
@@ -213,6 +221,43 @@ public abstract class VideoDatabase extends RoomDatabase {
                     "FOREIGN KEY(`profile_id`) REFERENCES `profile`(`_id`) ON UPDATE NO ACTION ON DELETE CASCADE )");
             database.execSQL("CREATE INDEX IF NOT EXISTS `index_profile_nfc_tags_profile_id` ON `profile_nfc_tags` (`profile_id`)");
             database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_profile_nfc_tags_nfc_tag_id` ON `profile_nfc_tags` (`nfc_tag_id`)");
+        }
+    };
+
+    private static Migration MIGRATION_6_7 = new Migration(6, 7) {
+        @Override
+        public void migrate(final SupportSQLiteDatabase database) {
+            // SQL берем из schemas/su.sadrobot.yashlang.model.VideoDatabase.7.json
+            // "createSql": "CREATE TABLE IF NOT EXISTS `stream_source` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `video_id` INTEGER NOT NULL, `url` TEXT, `stream_type` TEXT, `format_name` TEXT, `resolution` TEXT, FOREIGN KEY(`video_id`) REFERENCES `video_item`(`_id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+            // "createSql": "CREATE INDEX IF NOT EXISTS `index_stream_source_video_id` ON `stream_source` (`video_id`)"
+            database.execSQL("CREATE TABLE IF NOT EXISTS `stream_source` (" +
+                    "`_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`video_id` INTEGER NOT NULL, " +
+                    "`url` TEXT, " +
+                    "`stream_type` TEXT, " +
+                    "`format_name` TEXT, " +
+                    "`resolution` TEXT, " +
+                    "FOREIGN KEY(`video_id`) REFERENCES `video_item`(`_id`) ON UPDATE NO ACTION ON DELETE CASCADE )");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_stream_source_video_id` ON `stream_source` (`video_id`)");
+
+            // в таблице stream_cache "переименовать" колонки
+            // (т.к. RENAME не доступна в старых версиях sqlite, приходится создавать новую колонку
+            // и копировать в нее старые значения; удалить старую колонку тоже нельзя)
+
+            // stream_res в stream_resolution
+            //database.execSQL("ALTER TABLE stream_cache RENAME COLUMN stream_res TO stream_resolution");
+            database.execSQL("ALTER TABLE stream_cache ADD COLUMN stream_resolution TEXT");
+            database.execSQL("UPDATE stream_cache SET stream_resolution=stream_res");
+
+            // stream_format в stream_format_name
+            //database.execSQL("ALTER TABLE stream_cache RENAME COLUMN stream_format TO stream_format_name");
+            database.execSQL("ALTER TABLE stream_cache ADD COLUMN stream_format_name TEXT");
+            database.execSQL("UPDATE stream_cache SET stream_format_name=stream_format");
+
+            // stream_mime_type в stream_format_mime_type
+            //database.execSQL("ALTER TABLE stream_cache RENAME COLUMN stream_mime_type TO stream_format_mime_type");
+            database.execSQL("ALTER TABLE stream_cache ADD COLUMN stream_format_mime_type TEXT");
+            database.execSQL("UPDATE stream_cache SET stream_format_mime_type=stream_mime_type");
         }
     };
 }

@@ -1,0 +1,70 @@
+{
+  "videos": [
+    {
+      "playlist_info": {
+        "name": "Blender Open Movies (inner apk - local 4devel)",
+        "thumb_url": "https://video.blender.org/lazy-static/avatars/df50b04c-67e0-4317-822a-be1f1a2d85d3.png",
+        "type": "YASHLANG_JSON_PLAYLIST"
+      },
+      "video_items": [
+        {
+          "name": "Elephants Dream",
+          "duration": "654",
+          "thumb_url": "https://video.blender.org/lazy-static/thumbnails/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5.jpg",
+          "stream_sources": [
+            {
+              "url": "https://video.blender.org/download/videos/generate/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5?videoFileIds=67",
+              "stream_type": "BOTH",
+              "format_name": "MPEG-4",
+              "resolution": "720p"
+            },
+            {
+              "url": "https://video.blender.org/download/videos/generate/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5?videoFileIds=305",
+              "stream_type": "BOTH",
+              "format_name": "MPEG-4",
+              "resolution": "240p"
+            }
+          ]
+        },
+        {
+          "name": "Charge - Blender Open Movie",
+          "duration": "263",
+          "thumb_url": "https://video.blender.org/lazy-static/thumbnails/ffd458f8-adaf-4d95-8e09-8cbef33fd9b4.jpg",
+          "stream_sources": [
+            {
+              "url": "https://video.blender.org/download/videos/generate/04da454b-9893-4184-98f3-248d00625efe?videoFileIds=616130",
+              "stream_type": "BOTH",
+              "format_name": "MPEG-4",
+              "resolution": "1080p"
+            },
+            {
+              "url": "https://video.blender.org/download/videos/generate/04da454b-9893-4184-98f3-248d00625efe?videoFileIds=616129",
+              "stream_type": "BOTH",
+              "format_name": "MPEG-4",
+              "resolution": "720p"
+            }
+          ]
+        },
+        {
+          "name": "The Daily Dweebs",
+          "duration": "60",
+          "thumb_url": "https://video.blender.org/lazy-static/thumbnails/7b2eff2a-35f2-4403-9d88-d0dd6e4b5ba1.jpg",
+          "stream_sources": [
+            {
+              "url": "https://video.blender.org/download/videos/generate/7b2eff2a-35f2-4403-9d88-d0dd6e4b5ba1?videoFileIds=6",
+              "stream_type": "BOTH",
+              "format_name": "MPEG-4",
+              "resolution": "1080p"
+            },
+            {
+              "url": "https://video.blender.org/download/videos/generate/7b2eff2a-35f2-4403-9d88-d0dd6e4b5ba1?videoFileIds=10",
+              "stream_type": "BOTH",
+              "format_name": "MPEG-4",
+              "resolution": "240p"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

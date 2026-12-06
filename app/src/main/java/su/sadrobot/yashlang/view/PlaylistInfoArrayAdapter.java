@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.view;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.app.Activity;
@@ -39,6 +39,7 @@ import java.util.concurrent.TimeUnit;
 import su.sadrobot.yashlang.R;
 import su.sadrobot.yashlang.controller.ThumbManager;
 import su.sadrobot.yashlang.model.PlaylistInfo;
+import su.sadrobot.yashlang.util.PlaylistUrlUtil;
 
 public class PlaylistInfoArrayAdapter extends RecyclerView.Adapter<PlaylistInfoArrayAdapter.PlaylistInfoViewHolder> {
 
@@ -130,8 +131,7 @@ public class PlaylistInfoArrayAdapter extends RecyclerView.Adapter<PlaylistInfoA
         final PlaylistInfo item = playlistInfos.get(position);
 
         holder.nameTxt.setText(item.getName());
-        holder.urlTxt.setText(item.getUrl().replaceFirst(
-                "https://", "").replaceFirst("www.", ""));
+        holder.urlTxt.setText(PlaylistUrlUtil.cleanupUrl(context, item.getUrl()));
 
         if (item.getThumbBitmap() != null) {
             holder.thumbImg.setImageBitmap(item.getThumbBitmap());

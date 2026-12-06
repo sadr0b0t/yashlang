@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import su.sadrobot.yashlang.ConfigOptions;
-import su.sadrobot.yashlang.model.StreamCache;
 
 public class StreamHelperTest {
     private static boolean assertEqual(final String actual, final String expected) {
@@ -40,7 +39,7 @@ public class StreamHelperTest {
             System.out.print("FAIL: ");
         }
         System.out.println();
-        System.out.print("  actual: ");
+        System.out.print("actual: ");
         printStreamList(actual);
         System.out.println();
         System.out.print("expected: ");
@@ -66,7 +65,7 @@ public class StreamHelperTest {
     private static String streamToString(StreamHelper.StreamInfo stream) {
         return "[" + stream.getResolution() +
                 (stream.isOnline() ? "" : " offline") +
-                (stream.getStreamType() == StreamCache.StreamType.BOTH ? " VIDEO+AUDIO" : "") +
+                (stream.getStreamType() == StreamHelper.StreamType.BOTH ? " VIDEO+AUDIO" : "") +
                 "]";
     }
 
@@ -410,39 +409,39 @@ public class StreamHelperTest {
         // но исходные тесты пусть тоже останутся просто так для истории
 
         final StreamHelper.StreamInfo stream_r1080p_vid_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.VIDEO, true, "1080p",
+                StreamHelper.StreamType.VIDEO, true, "1080p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r1080p_both_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.BOTH, true, "1080p",
+                StreamHelper.StreamType.BOTH, true, "1080p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r480p60_vid_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.VIDEO, true, "480p60",
+                StreamHelper.StreamType.VIDEO, true, "480p60",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r360p_vid_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.VIDEO, true, "360p",
+                StreamHelper.StreamType.VIDEO, true, "360p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r360p_both_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.BOTH, true, "360p",
+                StreamHelper.StreamType.BOTH, true, "360p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r360p_vid_offline = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.VIDEO, false, "360p",
+                StreamHelper.StreamType.VIDEO, false, "360p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r240p_vid_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.VIDEO, true, "240p",
+                StreamHelper.StreamType.VIDEO, true, "240p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r144p_vid_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.VIDEO, true, "144p",
+                StreamHelper.StreamType.VIDEO, true, "144p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r144p_vid_offline = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.VIDEO, false, "144p",
+                StreamHelper.StreamType.VIDEO, false, "144p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
 
@@ -650,39 +649,39 @@ public class StreamHelperTest {
         System.out.println("***** TEST: testSortAndFilterStreamsForBackgroundPlayback *****");
 
         final StreamHelper.StreamInfo stream_r1080p_vid_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.VIDEO, true, "1080p",
+                StreamHelper.StreamType.VIDEO, true, "1080p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r1080p_both_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.BOTH, true, "1080p",
+                StreamHelper.StreamType.BOTH, true, "1080p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r360p_both_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.BOTH, true, "360p",
+                StreamHelper.StreamType.BOTH, true, "360p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r1080p_both_offline = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.BOTH, false, "1080p",
+                StreamHelper.StreamType.BOTH, false, "1080p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_r360p_both_offline = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.BOTH, false, "360p",
+                StreamHelper.StreamType.BOTH, false, "360p",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_1000_audio_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.AUDIO, true, "1000",
+                StreamHelper.StreamType.AUDIO, true, "1000",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_500_audio_online = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.AUDIO, true, "500",
+                StreamHelper.StreamType.AUDIO, true, "500",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_1000_audio_offline = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.AUDIO, false, "1000",
+                StreamHelper.StreamType.AUDIO, false, "1000",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
         final StreamHelper.StreamInfo stream_500_audio_ofline = new StreamHelper.StreamInfo(
-                StreamCache.StreamType.AUDIO, false, "500",
+                StreamHelper.StreamType.AUDIO, false, "500",
                 "whatever_quality", "whatever_formatName", "whatever_formatMimeType",
                 "whatever_formatSuffix", "whatever_url");
 

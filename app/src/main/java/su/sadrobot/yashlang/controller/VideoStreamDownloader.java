@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.controller;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.Context;
@@ -96,7 +96,7 @@ public class VideoStreamDownloader {
                 // встречаются у роликов, один из которых включает поток аудио, а другой не включает)
                 final StreamHelper.StreamSources streamSources = ContentLoader.getInstance().extractStreams(videoItemUrl);
                 final StreamHelper.StreamInfo streamInfo = StreamHelper.findStreamByParams(streamSources,
-                        streamCache.getStreamTypeEnum(), streamCache.getStreamRes(), streamCache.getStreamFormat());
+                        streamCache.getStreamTypeEnum(), streamCache.getStreamResolution(), streamCache.getStreamFormat());
 
                 final String url = streamInfo.getUrl();
                 if (url == null) {
@@ -111,7 +111,7 @@ public class VideoStreamDownloader {
                 // Новая загрузка (скачанное содержимое затираем, даже если оно сохранилось), если:
                 //   - временный файл с содержимым не существует или его размер равен 0
                 //   - в базе не сохранился размер размер старого потока
-                //   - размер потока, адрес которого только что получили,  не равен размеру потока, сохраненному в базе
+                //   - размер потока, адрес которого только что получили, не равен размеру потока, сохраненному в базе
                 //   - временный файл существует, но его размер больше, чем размер потока
                 // Досрочно завершаем закачку, если:
                 //   - существует постоянный файл с содержимым потока, его размер в точности равен размеру потока
@@ -138,7 +138,7 @@ public class VideoStreamDownloader {
                 // подключаемся еще раз - уже для закачки
                 conn = (HttpURLConnection) new URL(url).openConnection();
 
-                //  настройки таймаутов
+                // настройки таймаутов
                 // https://github.com/sadr0b0t/yashlang/issues/132
                 // https://stackoverflow.com/questions/45199702/httpurlconnection-timeout-defaults
                 // https://github.com/TeamNewPipe/NewPipe/blob/v0.23.1/app/src/main/java/org/schabi/newpipe/player/datasource/YoutubeHttpDataSource.java

@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.controller;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.Context;
@@ -31,18 +31,41 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.Charset;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import su.sadrobot.yashlang.ConfigOptions;
 import su.sadrobot.yashlang.model.PlaylistInfo;
 import su.sadrobot.yashlang.model.Profile;
 import su.sadrobot.yashlang.model.VideoDatabase;
 import su.sadrobot.yashlang.model.VideoItem;
 
 public class DataIO {
+    public static class PlaylistInfoWithVideoItems {
+        private final PlaylistInfo playlistInfo;
+        private final List<VideoItem> videoItems = new ArrayList<>();
+
+        public PlaylistInfoWithVideoItems(final PlaylistInfo playlistInfo, final List<VideoItem> videoItems) {
+            this.playlistInfo = playlistInfo;
+            if (videoItems != null) {
+                this.videoItems.addAll(videoItems);
+            }
+        }
+
+        public PlaylistInfo getPlaylistInfo() {
+            return playlistInfo;
+        }
+
+        public List<VideoItem> getVideoItems() {
+            return videoItems;
+        }
+    }
+
     public static String exportPlaylistsToMarkdownOrYtdlScript(
             final Context context,
             final boolean exportYtdlScript,
@@ -349,19 +372,96 @@ public class DataIO {
         final JSONObject jsonRoot = new JSONObject(jsonString);
         final JSONArray jsonPlaylists = jsonRoot.getJSONArray("playlists");
         for (int i = 0; i < jsonPlaylists.length(); i++) {
-            final JSONObject jsonPlaylist = jsonPlaylists.getJSONObject(i);
+            final JSONObject jsonPlaylistInfo = jsonPlaylists.getJSONObject(i);
 
-            if(!jsonPlaylist.has("_ignore") || !jsonPlaylist.getBoolean("_ignore")) {
+            if(!jsonPlaylistInfo.has("_ignore") || !jsonPlaylistInfo.getBoolean("_ignore")) {
                 final PlaylistInfo plInfo = new PlaylistInfo(
-                        jsonPlaylist.getString("name"),
-                        jsonPlaylist.getString("url"),
-                        jsonPlaylist.getString("thumb_url"),
-                        jsonPlaylist.getString("type"));
+                        jsonPlaylistInfo.getString("name"),
+                        jsonPlaylistInfo.getString("url"),
+                        jsonPlaylistInfo.getString("thumb_url"),
+                        jsonPlaylistInfo.getString("type"));
                 playlistList.add(plInfo);
             }
         }
 
         return playlistList;
+    }
+
+    public static PlaylistInfo loadPlaylistInfoFromJSON(final JSONObject jsonPlaylistInfo) throws JSONException {
+        final PlaylistInfo videoItem = new PlaylistInfo(
+                jsonPlaylistInfo.getString("name"),
+                jsonPlaylistInfo.has("url") ? jsonPlaylistInfo.getString("url").trim() : null,
+                jsonPlaylistInfo.getString("thumb_url"),
+                PlaylistInfo.PlaylistType.valueOf(jsonPlaylistInfo.getString("type")));
+        return videoItem;
+    }
+
+    public static VideoItem loadVideoItemFromJSON(final JSONObject jsonVideoItem) throws JSONException {
+        final VideoItem videoItem = new VideoItem(
+                jsonVideoItem.has("item_url") ? jsonVideoItem.getString("item_url") : null,
+                jsonVideoItem.getString("name"),
+                jsonVideoItem.has("uploader") ? jsonVideoItem.getString("uploader") : null,
+                jsonVideoItem.getLong("duration"),
+                jsonVideoItem.getString("thumb_url"));
+        return videoItem;
+    }
+
+    public static StreamHelper.StreamInfo loadStreamInfoFromJSON(final JSONObject jsonStreamInfo) throws JSONException {
+        final StreamHelper.StreamInfo streamInfo = new StreamHelper.StreamInfo(
+                StreamHelper.StreamType.valueOf(jsonStreamInfo.getString("stream_type")),
+                true,
+                jsonStreamInfo.has("resolution") ? jsonStreamInfo.getString("resolution") : "",
+                "",
+                jsonStreamInfo.has("format_name") ? jsonStreamInfo.getString("format_name") : "",
+                "",
+                "",
+                jsonStreamInfo.getString("url"));
+        return streamInfo;
+    }
+
+    public static PlaylistInfo loadPlaylistInfoFromJSON(final String jsonString) throws JSONException {
+        PlaylistInfo playlistInfo = null;
+
+        final JSONObject jsonRoot = new JSONObject(jsonString);
+        final JSONArray jsonVideos = jsonRoot.getJSONArray("videos");
+
+        if (jsonVideos.length() > 0) {
+            playlistInfo = loadPlaylistInfoFromJSON(jsonVideos.getJSONObject(0).getJSONObject("playlist_info"));
+        }
+        return playlistInfo;
+    }
+
+    public static PlaylistInfoWithVideoItems loadVideoItemsFromJSON(final String jsonString) throws JSONException {
+        PlaylistInfo playlistInfo = null;
+        final List<VideoItem> videoItems = new ArrayList<>();
+
+        final JSONObject jsonRoot = new JSONObject(jsonString);
+        final JSONArray jsonVideos = jsonRoot.getJSONArray("videos");
+
+        if (jsonVideos.length() > 0) {
+            playlistInfo = loadPlaylistInfoFromJSON(jsonVideos.getJSONObject(0).getJSONObject("playlist_info"));
+            final JSONArray jsonVideoItems = jsonVideos.getJSONObject(0).getJSONArray("video_items");
+
+            for (int i = 0; i < jsonVideoItems.length(); i++) {
+                final JSONObject jsonVideoItem = jsonVideoItems.getJSONObject(i);
+                final VideoItem videoItem = loadVideoItemFromJSON(jsonVideoItem);
+
+                if (jsonVideoItem.has("stream_sources")) {
+                    final JSONArray jsonStreamSources = jsonVideoItem.getJSONArray("stream_sources");
+                    for (int j = 0; j < jsonStreamSources.length(); j++) {
+                        final JSONObject jsonStreamSource = jsonStreamSources.getJSONObject(j);
+                        final StreamHelper.StreamInfo streamInfo = loadStreamInfoFromJSON(jsonStreamSource);
+                        if (streamInfo.getStreamType() == StreamHelper.StreamType.AUDIO) {
+                            videoItem.getStreamSources().getAudioStreams().add(streamInfo);
+                        } else {
+                            videoItem.getStreamSources().getVideoStreams().add(streamInfo);
+                        }
+                    }
+                }
+                videoItems.add(videoItem);
+            }
+        }
+        return new PlaylistInfoWithVideoItems(playlistInfo, videoItems);
     }
 
     public static File saveToFile(final Context context, final String fileExt, final String contentStr) throws IOException {
@@ -388,6 +488,19 @@ public class DataIO {
         return file;
     }
 
+    public static String loadFromUrl(final Context context, final String contentUrl) throws IOException {
+        final String loadedFileContent;
+        if (contentUrl.startsWith("jar:file:")) {
+            final String resPath = contentUrl.replaceFirst("jar:file:", "");
+            loadedFileContent = DataIO.loadFromResource(resPath);
+        } else if (contentUrl.startsWith("https://") || contentUrl.startsWith("http://")) {
+            loadedFileContent = loadFromHttpUrl(contentUrl);
+        } else {
+            loadedFileContent = DataIO.loadFromUri(context, Uri.parse(contentUrl));
+        }
+        return loadedFileContent;
+    }
+
     /**
      * @param uri
      * @return resource content as String
@@ -410,6 +523,42 @@ public class DataIO {
             }
         }
         return fileContent.toString();
+    }
+
+    public static String loadFromHttpUrl(final String contentUrl) throws IOException {
+        final StringBuilder contentStringBuilder = new StringBuilder();
+        final HttpURLConnection conn = (HttpURLConnection) new URL(contentUrl).openConnection();
+
+        // настройки таймаутов
+        // https://github.com/sadr0b0t/yashlang/issues/132
+        // https://stackoverflow.com/questions/45199702/httpurlconnection-timeout-defaults
+        // https://github.com/TeamNewPipe/NewPipe/blob/v0.23.1/app/src/main/java/org/schabi/newpipe/player/datasource/YoutubeHttpDataSource.java
+        conn.setConnectTimeout(ConfigOptions.DEFAULT_CONNECT_TIMEOUT_MILLIS);
+        conn.setReadTimeout(ConfigOptions.DEFAULT_READ_TIMEOUT_MILLIS);
+        conn.connect();
+
+        InputStream input = null;
+
+        try {
+            input = conn.getInputStream();
+
+            final BufferedReader in = new BufferedReader(new InputStreamReader(input));
+            String inputLine;
+            while ((inputLine = in.readLine()) != null)
+                contentStringBuilder.append(inputLine);
+            in.close();
+        } finally {
+            if (input != null) {
+                input.close();
+            }
+            if (conn.getErrorStream() != null) {
+                // Сюда попадаем, если connection.getInputStream() вылетает с эксепшеном
+                // (на сервере нет файла, который пытаемся скачать)
+                conn.getErrorStream().close();
+            }
+            conn.disconnect();
+        }
+        return contentStringBuilder.toString();
     }
 
     /**

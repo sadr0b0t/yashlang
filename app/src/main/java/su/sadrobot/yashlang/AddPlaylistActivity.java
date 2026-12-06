@@ -10,11 +10,11 @@ package su.sadrobot.yashlang;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.ComponentName;
@@ -50,10 +50,12 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import su.sadrobot.yashlang.controller.ContentLoader;
+import su.sadrobot.yashlang.controller.DataIO;
 import su.sadrobot.yashlang.controller.PlaylistImportTask;
 import su.sadrobot.yashlang.controller.PlaylistInfoActions;
 import su.sadrobot.yashlang.controller.TaskController;
@@ -66,7 +68,7 @@ import su.sadrobot.yashlang.service.PlaylistsImportService;
 import su.sadrobot.yashlang.util.PlaylistUrlUtil;
 import su.sadrobot.yashlang.view.DataSourceListener;
 import su.sadrobot.yashlang.view.OnListItemClickListener;
-import su.sadrobot.yashlang.view.PlaylistImportTaskArrayAdapter;
+import su.sadrobot.yashlang.view.VideoItemArrayAdapter;
 import su.sadrobot.yashlang.view.VideoItemOnlineDataSourceFactory;
 import su.sadrobot.yashlang.view.VideoItemPagedListAdapter;
 
@@ -77,7 +79,7 @@ public class AddPlaylistActivity extends AppCompatActivity {
 
     //
     // Панель плейлиста - ввод адреса плюс дочерние панели:
-    //   информация о плейлисте список видео, статусы загрузки и т.п.
+    // информация о плейлисте список видео, статусы загрузки и т.п.
     private View playlistView;
     private EditText playlistUrlInput;
     private ImageButton searchPlaylistBtn;
@@ -148,6 +150,7 @@ public class AddPlaylistActivity extends AppCompatActivity {
     private PlaylistsImportService playlistsImportService;
     private ServiceConnection playlistImportServiceConnection;
 
+    private String loadedPlaylistUrl = null;
     private PlaylistInfo loadedPlaylist = null;
 
     private long addPlaylistTaskId = PlaylistImportTask.ID_NONE;
@@ -611,7 +614,8 @@ public class AddPlaylistActivity extends AppCompatActivity {
                 });
             }
             playlistAddTaskPlNameTxt.setText(importTask.getPlaylistInfo().getName());
-            playlistAddTaskPlUrlTxt.setText(PlaylistUrlUtil.cleanupUrl(importTask.getPlaylistInfo().getUrl()));
+            playlistAddTaskPlUrlTxt.setText(PlaylistUrlUtil.cleanupUrl(
+                    AddPlaylistActivity.this, importTask.getPlaylistInfo().getUrl()));
 
             // информация о ходе выполнения задачи
             playlistAddTaskStatusTxt.setText(importTask.getTaskController().getStatusMsg());
@@ -806,6 +810,7 @@ public class AddPlaylistActivity extends AppCompatActivity {
         playlistLoadErrorTxt.setText("");
 
         //
+        loadedPlaylistUrl = null;
         loadedPlaylist = null;
         playlistLoadError = false;
 
@@ -820,7 +825,8 @@ public class AddPlaylistActivity extends AppCompatActivity {
                 Bitmap _plThumb = null;
                 String _errMsg = "";
                 try {
-                    _plInfo = ContentLoader.getInstance().getPlaylistInfo(playlistUrl);
+                    final PlaylistInfo.PlaylistType _plType = ContentLoader.getInstance().detectPlaylistTypeFromUrl(playlistUrl);
+                    _plInfo = ContentLoader.getInstance().getPlaylistInfo(AddPlaylistActivity.this, _plType, playlistUrl);
 
                     // иконка канала
                     _plThumb = ThumbManager.getInstance().loadPlaylistThumb(
@@ -832,10 +838,15 @@ public class AddPlaylistActivity extends AppCompatActivity {
                 }
 
                 if (!playlistLoadError) {
-                    // здесь loadedPlaylist будет не null даже в том случае, если произойдет какая-то
-                    // ошибка при загрузке списка видео с 1й страницы, хотя информация о загруженном
+                    // Здесь loadedPlaylist будет не null даже в том случае, если произойдет какая-то
+                    // ошибка при загрузке списка видео с 1-й страницы, хотя информация о загруженном
                     // плейлисте (и кнопка добавления плейлиста) появится только после того,
-                    // как будет загружена и первая страница списка
+                    // как будет загружена и первая страница списка.
+                    // Введенный адрес плейлиста loadedPlaylistUrl может не всегда совпадать
+                    // со значением loadedPlaylist.getUrl() (например, если значение адреса
+                    // плейлиста также содержится внутри файла с данными плейлиста,
+                    // а мы загрузили файл из другого места).
+                    loadedPlaylistUrl = playlistUrl;
                     loadedPlaylist = _plInfo;
                     loadedPlaylist.setThumbBitmap(_plThumb);
                 }
@@ -856,7 +867,11 @@ public class AddPlaylistActivity extends AppCompatActivity {
                             playlistThumbImg.setImageBitmap(_loadedPlaylist.getThumbBitmap());
 
                             // загрузить список видео
-                            setupVideoListAdapter(playlistUrl);
+                            if (_loadedPlaylist.getTypeEnum() == PlaylistInfo.PlaylistType.YASHLANG_JSON_PLAYLIST) {
+                                setupVideoListArrayAdapterBg(playlistUrl);
+                            } else {
+                                setupVideoListAdapter(playlistUrl);
+                            }
                         } else {
                             // ошибочка вышла
                             playlistLoadErrorTxt.setText(errMsg);
@@ -865,6 +880,91 @@ public class AddPlaylistActivity extends AppCompatActivity {
                         }
                     }
                 });
+            }
+        });
+    }
+
+    private void setupVideoListArrayAdapterBg(final String playlistUrl) {
+        dbAndNetworkExecutor.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final String loadedFileContent = DataIO.loadFromUrl(AddPlaylistActivity.this, playlistUrl);
+                    final List<VideoItem> videoItems = DataIO.loadVideoItemsFromJSON(loadedFileContent).getVideoItems();
+                    final VideoItemArrayAdapter videoListAdapter = new VideoItemArrayAdapter(
+                            AddPlaylistActivity.this, videoItems,
+                            new OnListItemClickListener<>() {
+                                @Override
+                                public void onItemClick(final View view, final int position, final VideoItem videoItem) {
+                                    final Intent intent = new Intent(AddPlaylistActivity.this, WatchVideoActivity.class);
+                                    intent.putExtra(WatchVideoActivity.PARAM_VIDEO_ITEM_URL, videoItem.getItemUrl());
+                                    intent.putExtra(WatchVideoActivity.PARAM_SCROLL_TO_IN_RECOMMENDATIONS, position);
+                                    intent.putExtra(WatchVideoActivity.PARAM_RECOMMENDATIONS_MODE, RecommendationsProviderFactory.RecommendationsMode.PLAYLIST_URL);
+                                    intent.putExtra(RecommendationsProviderFactory.PARAM_PLAYLIST_URL, playlistUrl);
+                                    startActivity(intent);
+                                }
+
+                                @Override
+                                public boolean onItemLongClick(final View view, final int position, final VideoItem videoItem) {
+                                    final PopupMenu popup = new PopupMenu(AddPlaylistActivity.this,
+                                            view.findViewById(R.id.video_name_txt));
+                                    popup.getMenuInflater().inflate(R.menu.video_item_actions, popup.getMenu());
+                                    popup.getMenu().removeItem(R.id.action_play_in_playlist);
+                                    popup.getMenu().removeItem(R.id.action_play_in_playlist_shuffle);
+                                    popup.getMenu().removeItem(R.id.action_copy_playlist_name);
+                                    popup.getMenu().removeItem(R.id.action_copy_playlist_url);
+                                    popup.getMenu().removeItem(R.id.action_blacklist);
+                                    popup.getMenu().removeItem(R.id.action_download_streams);
+                                    popup.setOnMenuItemClickListener(
+                                            new PopupMenu.OnMenuItemClickListener() {
+                                                @Override
+                                                public boolean onMenuItemClick(final MenuItem item) {
+                                                    switch (item.getItemId()) {
+                                                        case R.id.action_copy_video_name: {
+                                                            VideoItemActions.actionCopyVideoName(AddPlaylistActivity.this, videoItem);
+                                                            break;
+                                                        }
+                                                        case R.id.action_copy_video_url: {
+                                                            VideoItemActions.actionCopyVideoUrl(AddPlaylistActivity.this, videoItem);
+                                                            break;
+                                                        }
+                                                    }
+                                                    return true;
+                                                }
+                                            }
+                                    );
+                                    popup.show();
+                                    return true;
+                                }
+                            }, null, VideoItemArrayAdapter.ORIENTATION_VERTICAL);
+
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            videoList.setAdapter(videoListAdapter);
+
+                            if (videoItems.size() == 0) {
+                                state = State.ITEMS_LIST_LOADED_EMPTY;
+                            } else {
+                                state = State.ITEMS_LIST_LOADED;
+                            }
+                            updateControlsVisibility();
+                        }
+                    });
+                } catch(final Exception e) {
+                    e.printStackTrace();
+                    final String errMsg = e.getMessage()
+                            + (e.getCause() != null ? "\n(" + e.getCause().getMessage() + ")" : "");
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            // ошибочка вышла
+                            playlistLoadErrorTxt.setText(errMsg);
+                            state = State.ITEMS_LIST_LOAD_ERROR;
+                            updateControlsVisibility();
+                        }
+                    });
+                }
             }
         });
     }
@@ -878,7 +978,7 @@ public class AddPlaylistActivity extends AppCompatActivity {
         }
 
         final VideoItemPagedListAdapter adapter = new VideoItemPagedListAdapter(this,
-                new OnListItemClickListener<VideoItem>() {
+                new OnListItemClickListener<>() {
                     @Override
                     public void onItemClick(final View view, final int position, final VideoItem videoItem) {
                         final Intent intent = new Intent(AddPlaylistActivity.this, WatchVideoActivity.class);
@@ -977,7 +1077,8 @@ public class AddPlaylistActivity extends AppCompatActivity {
             playlistAddTaskPlThumbImg.setImageResource(R.drawable.ic_yashlang_thumb);
         }
         playlistAddTaskPlNameTxt.setText(loadedPlaylist.getName());
-        playlistAddTaskPlUrlTxt.setText(PlaylistUrlUtil.cleanupUrl(loadedPlaylist.getUrl()));
+        playlistAddTaskPlUrlTxt.setText(PlaylistUrlUtil.cleanupUrl(
+                AddPlaylistActivity.this, loadedPlaylist.getUrl()));
 
         // обнулить состояние виджетов
         playlistAddTaskStatusTxt.setText("");
@@ -987,6 +1088,8 @@ public class AddPlaylistActivity extends AppCompatActivity {
         state = State.PLAYLIST_ADD_TASK_PROGRESS;
         updateControlsVisibility();
 
-        addPlaylistTaskId = PlaylistsImportService.addPlaylist(this, loadedPlaylist.getUrl(), loadedPlaylist);
+        //// Введенный адрес плейлиста loadedPlaylistUrl может
+        // не всегда совпадать со значением loadedPlaylist.getUrl()
+        addPlaylistTaskId = PlaylistsImportService.addPlaylist(this, loadedPlaylistUrl, loadedPlaylist);
     }
 }

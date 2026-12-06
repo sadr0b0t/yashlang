@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.model;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.graphics.Bitmap;
@@ -231,7 +231,7 @@ public class VideoItem {
     // потоки видео и аудио
     // все доступные для текущего ролика потоки
     @Ignore
-    private StreamHelper.StreamSources streamSources;
+    private final StreamHelper.StreamSources streamSources = new StreamHelper.StreamSources();
     // кэш - адрес потока видео, загруженный для этого ролика в последний раз
     // кэш - адрес потока аудио, загруженный для этого ролика в последний раз
     // (может быть null, если поток видео содержал дорожку аудион)
@@ -288,6 +288,21 @@ public class VideoItem {
         this.enabled = enabled;
         this.blacklisted = false;
         this.fakeTimestamp = fakeTimestamp;
+    }
+
+    @Ignore
+    public VideoItem(String itemUrl, String name, String uploader, long duration, String thumbUrl) {
+        this.playlistId = PlaylistInfo.ID_NONE;
+        this.itemUrl = itemUrl;
+        this.name = name;
+        this.uploader = uploader;
+        this.viewCount = 0;
+        this.viewCountExt = 0;
+        this.duration = duration;
+        this.thumbUrl = thumbUrl;
+        this.enabled = true;
+        this.blacklisted = false;
+        this.fakeTimestamp = 0;
     }
 
     public long getId() {
@@ -459,7 +474,10 @@ public class VideoItem {
     }
 
     public void setStreamSources(StreamHelper.StreamSources streamSources) {
-        this.streamSources = streamSources;
+        this.streamSources.getVideoStreams().clear();
+        this.streamSources.getVideoStreams().addAll(streamSources.getVideoStreams());
+        this.streamSources.getAudioStreams().clear();
+        this.streamSources.getAudioStreams().addAll(streamSources.getAudioStreams());
     }
 
     public StreamHelper.StreamPair getPlaybackStreams() {

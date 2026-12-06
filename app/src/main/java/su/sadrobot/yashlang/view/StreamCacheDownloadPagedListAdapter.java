@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.view;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.app.Activity;
@@ -44,6 +44,7 @@ import java.util.concurrent.TimeUnit;
 import su.sadrobot.yashlang.ConfigOptions;
 import su.sadrobot.yashlang.R;
 import su.sadrobot.yashlang.controller.StreamCacheFsManager;
+import su.sadrobot.yashlang.controller.StreamHelper;
 import su.sadrobot.yashlang.controller.TaskController;
 import su.sadrobot.yashlang.controller.ThumbManager;
 import su.sadrobot.yashlang.model.PlaylistInfo;
@@ -100,7 +101,7 @@ public class StreamCacheDownloadPagedListAdapter extends PagedListAdapter<Stream
         final TextView playlistTxt;
         final TextView fileNameTxt;
         final TextView streamTypeTxt;
-        final TextView streamResTxt;
+        final TextView streamResolutionTxt;
         final TextView streamFormatTxt;
         final TextView streamSizeTxt;
         final TextView downloadStateTxt;
@@ -122,7 +123,7 @@ public class StreamCacheDownloadPagedListAdapter extends PagedListAdapter<Stream
             playlistTxt = itemView.findViewById(R.id.video_pl_txt);
             fileNameTxt = itemView.findViewById(R.id.file_name_txt);
             streamTypeTxt = itemView.findViewById(R.id.stream_type_txt);
-            streamResTxt = itemView.findViewById(R.id.stream_res_txt);
+            streamResolutionTxt = itemView.findViewById(R.id.stream_res_txt);
             streamFormatTxt = itemView.findViewById(R.id.stream_format_txt);
             streamSizeTxt = itemView.findViewById(R.id.stream_size_txt);
             downloadStateTxt = itemView.findViewById(R.id.stream_download_state_txt);
@@ -152,7 +153,7 @@ public class StreamCacheDownloadPagedListAdapter extends PagedListAdapter<Stream
                             oldItem.getStreamType().equals(newItem.getStreamType()) &&
                             oldItem.getStreamTypeEnum().equals(newItem.getStreamTypeEnum()) &&
                             oldItem.getStreamFormat().equals(newItem.getStreamFormat()) &&
-                            oldItem.getStreamRes().equals(newItem.getStreamRes());
+                            oldItem.getStreamResolution().equals(newItem.getStreamResolution());
                 }
             };
 
@@ -505,14 +506,14 @@ public class StreamCacheDownloadPagedListAdapter extends PagedListAdapter<Stream
 
         holder.fileNameTxt.setText(item.getFileName());
 
-        if (item.getStreamTypeEnum() == StreamCache.StreamType.BOTH) {
+        if (item.getStreamTypeEnum() == StreamHelper.StreamType.BOTH) {
             holder.streamTypeTxt.setText(
-                    StreamCache.StreamType.VIDEO.name() + "+" + StreamCache.StreamType.AUDIO);
+                    StreamHelper.StreamType.VIDEO.name() + "+" + StreamHelper.StreamType.AUDIO);
         } else {
             holder.streamTypeTxt.setText(item.getStreamType());
         }
 
-        holder.streamResTxt.setText(item.getStreamRes());
+        holder.streamResolutionTxt.setText(item.getStreamResolution());
         holder.streamFormatTxt.setText(item.getStreamFormat());
 
         bindTaskProgress(item, taskController, holder);

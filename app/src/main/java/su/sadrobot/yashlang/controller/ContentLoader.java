@@ -1,6 +1,5 @@
 package su.sadrobot.yashlang.controller;
 
-
 /*
  * Copyright (C) Anton Moiseev 2019 <github.com/sadr0b0t>
  *
@@ -11,16 +10,17 @@ package su.sadrobot.yashlang.controller;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.Context;
 import android.database.SQLException;
 
+import org.json.JSONException;
 import org.schabi.newpipe.DownloaderTestImpl;
 import org.schabi.newpipe.extractor.Image;
 import org.schabi.newpipe.extractor.InfoItem;
@@ -49,6 +49,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import su.sadrobot.yashlang.ConfigOptions;
 import su.sadrobot.yashlang.R;
 import su.sadrobot.yashlang.model.PlaylistInfo;
+import su.sadrobot.yashlang.model.StreamSource;
 import su.sadrobot.yashlang.model.VideoDatabase;
 import su.sadrobot.yashlang.model.VideoItem;
 import su.sadrobot.yashlang.util.PlaylistUrlUtil;
@@ -198,12 +199,58 @@ public class ContentLoader {
         return playlists;
     }
 
-    public PlaylistInfo getPlaylistInfo(final String plUrl) throws ExtractionException, IOException {
+    public PlaylistInfo.PlaylistType detectPlaylistTypeFromUrl(final String plUrl) {
+        final PlaylistInfo.PlaylistType playlistType;
+        if (PlaylistUrlUtil.isYtChannel(plUrl)) {
+            playlistType = PlaylistInfo.PlaylistType.YT_CHANNEL;
+        } else if (PlaylistUrlUtil.isYtUser(plUrl)) {
+            playlistType = PlaylistInfo.PlaylistType.YT_USER;
+        } else if (PlaylistUrlUtil.isYtPlaylist(plUrl)) {
+            playlistType = PlaylistInfo.PlaylistType.YT_PLAYLIST;
+        } else if (PlaylistUrlUtil.isPtChannel(plUrl) ) {
+            playlistType = PlaylistInfo.PlaylistType.PT_CHANNEL;
+        } else if (PlaylistUrlUtil.isPtUser(plUrl)) {
+            playlistType = PlaylistInfo.PlaylistType.PT_USER;
+        } else if (PlaylistUrlUtil.isPtPlaylist(plUrl)) {
+            playlistType = PlaylistInfo.PlaylistType.PT_PLAYLIST;
+        } else { //if (PlaylistUrlUtil.isYashlangJsonPlaylist(plUrl) {
+            // по адресу url это не распознать (в т.ч. расширения ".json" может не быть) -
+            // здесь только по остаточному принципу - всё, что не является адресом
+            // известного плейлиста, будем считать адресом плейлиста JSON
+            playlistType = PlaylistInfo.PlaylistType.YASHLANG_JSON_PLAYLIST;
+        }
+        return playlistType;
+    }
+
+    public PlaylistInfo getPlaylistInfo(final Context context, final PlaylistInfo.PlaylistType playlistType,
+                                        final String playlistUrl) throws ExtractionException, IOException, JSONException {
+        final PlaylistInfo playlistInfo;
+
+        if (playlistType == PlaylistInfo.PlaylistType.YT_CHANNEL ||
+                playlistType == PlaylistInfo.PlaylistType.YT_USER ||
+                playlistType == PlaylistInfo.PlaylistType.YT_PLAYLIST ||
+                playlistType == PlaylistInfo.PlaylistType.PT_CHANNEL ||
+                playlistType == PlaylistInfo.PlaylistType.PT_USER ||
+                playlistType == PlaylistInfo.PlaylistType.PT_PLAYLIST) {
+            playlistInfo = getPlaylistInfoFromNewPipeExtractor(playlistUrl);
+        } else {
+            playlistInfo = getPlaylistInfoFromYashlangJson(context, playlistUrl);
+        }
+        return playlistInfo;
+    }
+
+    public PlaylistInfo getPlaylistInfoFromYashlangJson(final Context context,
+                                                        final String plUrl) throws JSONException, IOException {
+        final String loadedFileContent = DataIO.loadFromUrl(context, plUrl);
+        return DataIO.loadPlaylistInfoFromJSON(loadedFileContent);
+    }
+
+    public PlaylistInfo getPlaylistInfoFromNewPipeExtractor(final String plUrl) throws ExtractionException, IOException {
         // https://github.com/TeamNewPipe/NewPipeExtractor
         // https://github.com/TeamNewPipe/NewPipeExtractor/blob/dev/extractor/src/test/java/org/schabi/newpipe/extractor/services/youtube/YoutubeChannelExtractorTest.java
         // https://github.com/TeamNewPipe/NewPipeExtractor/blob/dev/extractor/src/test/java/org/schabi/newpipe/extractor/services/youtube/YoutubePlaylistExtractorTest.java
 
-        // Выкачать список всех видео в канале
+        // выкачать информацию о канале
         NewPipe.init(DownloaderTestImpl.getInstance());
 
         final PlaylistInfo.PlaylistType plType = getPlaylistType(plUrl);
@@ -237,7 +284,73 @@ public class ContentLoader {
         return new PlaylistInfo(plName, plUrl, plThumbUrl, plType);
     }
 
-    public long addPlaylist(final Context context, final String plUrl, final TaskController taskController) {
+    public long addPlaylist(final Context context, final PlaylistInfo.PlaylistType playlistType,
+                            final String plUrl, final TaskController taskController) {
+        final long playlistId;
+        if (playlistType == PlaylistInfo.PlaylistType.YASHLANG_JSON_PLAYLIST) {
+            playlistId = addPlaylistFromYashlangJson(context, plUrl, taskController);
+        } else {
+            playlistId = addPlaylistFromNewPipeExtractor(context, plUrl, taskController);
+        }
+        return playlistId;
+    }
+
+    public long addPlaylistFromYashlangJson(final Context context, final String plUrl, final TaskController taskController) {
+        long playlistId = PlaylistInfo.ID_NONE;
+        if (taskController.isCanceled()) {
+            // отменили задачу до того, как начали
+            return PlaylistInfo.ID_NONE;
+        }
+
+        taskController.setRunning(true);
+
+        final VideoDatabase videodb = VideoDatabase.getDbInstance(context);
+        try {
+            final String loadedFileContent = DataIO.loadFromUrl(context, plUrl);
+            final DataIO.PlaylistInfoWithVideoItems playlistWithVideos = DataIO.loadVideoItemsFromJSON(loadedFileContent);
+
+            final List<VideoItem> videoItems = new ArrayList<>();
+            videoItems.addAll(playlistWithVideos.getVideoItems());
+
+            // создадим запись в таблице плейлистов, чтобы был id
+            playlistId = videodb.playlistInfoDao().insert(
+                    playlistWithVideos.getPlaylistInfo());
+            for (final VideoItem videoItem : videoItems) {
+                videoItem.setPlaylistId(playlistId);
+                long videoItemId = videodb.videoItemDao().insert(videoItem);
+
+                // теперь сохраним в базу потоки добавленного ролика
+                for (final StreamHelper.StreamInfo streamInfo : videoItem.getStreamSources().getVideoStreams()) {
+                    final StreamSource streamSource = new StreamSource();
+
+                    streamSource.setVideoId(videoItemId);
+                    streamSource.setUrl(streamInfo.getUrl());
+                    streamSource.setStreamType(streamInfo.getStreamType());
+                    streamSource.setFormatName(streamInfo.getFormatName());
+                    streamSource.setResolution(streamInfo.getResolution());
+
+                    videodb.streamSourceDao().insert(streamSource);
+                }
+
+                for (final StreamHelper.StreamInfo streamInfo : videoItem.getStreamSources().getAudioStreams()) {
+                    final StreamSource streamSource = new StreamSource();
+
+                    streamSource.setVideoId(videoItemId);
+                    streamSource.setUrl(streamInfo.getUrl());
+                    streamSource.setStreamType(streamInfo.getStreamType());
+                    streamSource.setFormatName(streamInfo.getFormatName());
+                    streamSource.setResolution(streamInfo.getResolution());
+
+                    videodb.streamSourceDao().insert(streamSource);
+                }
+            }
+        } catch(Exception e) {
+            e.printStackTrace();
+        }
+        return playlistId;
+    }
+
+    public long addPlaylistFromNewPipeExtractor(final Context context, final String plUrl, final TaskController taskController) {
         // https://github.com/TeamNewPipe/NewPipeExtractor
         // https://github.com/TeamNewPipe/NewPipeExtractor/blob/dev/extractor/src/test/java/org/schabi/newpipe/extractor/services/youtube/YoutubeChannelExtractorTest.java
         // https://github.com/TeamNewPipe/NewPipeExtractor/blob/dev/extractor/src/test/java/org/schabi/newpipe/extractor/services/youtube/YoutubePlaylistExtractorTest.java
@@ -277,6 +390,7 @@ public class ContentLoader {
         final AtomicLong plId = new AtomicLong(PlaylistInfo.ID_NONE);
 
         final VideoDatabase videodb = VideoDatabase.getDbInstance(context);
+
         try {
             videodb.runInTransaction(new Runnable() {
                 @Override
@@ -941,8 +1055,8 @@ public class ContentLoader {
 
     /**
      * @param item
-     * @param playlistId    playlist_id value to set
-     * @param enabled       enabled flag to set
+     * @param playlistId playlist_id value to set
+     * @param enabled enabled flag to set
      * @param fakeTimestamp fake_timestamp value to set
      * @return
      */

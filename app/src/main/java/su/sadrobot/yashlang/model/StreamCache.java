@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.model;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import androidx.room.ColumnInfo;
@@ -24,6 +24,8 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import su.sadrobot.yashlang.controller.StreamHelper;
+
 @Entity(tableName = "stream_cache",
         foreignKeys = @ForeignKey(entity = VideoItem.class,
                 parentColumns = "_id",
@@ -31,10 +33,6 @@ import androidx.room.PrimaryKey;
                 onDelete = ForeignKey.CASCADE),
         indices=@Index(value="video_id"))
 public class StreamCache {
-
-    public enum StreamType {
-        VIDEO, AUDIO, BOTH
-    }
 
     public static long STREAM_SIZE_UNKNOWN = -1;
 
@@ -67,20 +65,35 @@ public class StreamCache {
     @ColumnInfo(name = "stream_type")
     private String streamType;
 
-    /**
-     * Stream resolution: "1080p", "720p", "480p", "360p", "240p", "144p" etc
-     */
+    // переименовано в stream_resolution
+    @Deprecated
     @ColumnInfo(name = "stream_res")
     private String streamRes;
 
     /**
-     * Stream format: MP4, WEBM etc
+     * Stream resolution: "1080p", "720p", "480p", "360p", "240p", "144p" etc
      */
+    @ColumnInfo(name = "stream_resolution")
+    private String streamResolution;
+
+    // переименовано в stream_format_name
+    @Deprecated
     @ColumnInfo(name = "stream_format")
     private String streamFormat;
 
+    /**
+     * Stream format: MP4, WEBM etc
+     */
+    @ColumnInfo(name = "stream_format_name")
+    private String streamFormatName;
+
+    // переименовано в stream_format_mime_type
+    @Deprecated
     @ColumnInfo(name = "stream_mime_type")
     private String streamMimeType;
+
+    @ColumnInfo(name = "stream_format_mime_type")
+    private String streamFormatMimeType;
 
     @ColumnInfo(name = "stream_format_suffix")
     private String streamFormatSuffix;
@@ -125,40 +138,70 @@ public class StreamCache {
         return streamType;
     }
 
-    public StreamType getStreamTypeEnum() {
-        return StreamType.valueOf(streamType);
+    public StreamHelper.StreamType getStreamTypeEnum() {
+        return StreamHelper.StreamType.valueOf(streamType);
     }
 
     public void setStreamType(String streamType) {
         this.streamType = streamType;
     }
 
-    public void setStreamType(StreamType streamType) {
+    public void setStreamType(StreamHelper.StreamType streamType) {
         this.streamType = streamType.name();
     }
 
+    @Deprecated
     public String getStreamRes() {
         return streamRes;
     }
 
+    @Deprecated
     public void setStreamRes(String streamRes) {
         this.streamRes = streamRes;
     }
 
+    public String getStreamResolution() {
+        return streamResolution;
+    }
+
+    public void setStreamResolution(String streamResolution) {
+        this.streamResolution = streamResolution;
+    }
+
+    @Deprecated
     public String getStreamFormat() {
         return streamFormat;
     }
 
+    @Deprecated
     public void setStreamFormat(String streamFormat) {
         this.streamFormat = streamFormat;
     }
 
+    public String getStreamFormatName() {
+        return streamFormatName;
+    }
+
+    public void setStreamFormatName(String streamFormatName) {
+        this.streamFormatName = streamFormatName;
+    }
+
+    @Deprecated
     public String getStreamMimeType() {
         return streamMimeType;
     }
 
+    @Deprecated
     public void setStreamMimeType(String streamMimeType) {
         this.streamMimeType = streamMimeType;
+    }
+
+    public String getStreamFormatMimeType() {
+        return streamFormatMimeType;
+    }
+
+    public void setStreamFormatMimeType(String streamFormatMimeType) {
+        this.streamFormatMimeType = streamFormatMimeType;
     }
 
     public String getStreamFormatSuffix() {
