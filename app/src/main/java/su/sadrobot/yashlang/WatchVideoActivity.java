@@ -40,12 +40,12 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.media3.ui.LegacyPlayerControlView;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import androidx.media3.common.Player;
-import androidx.media3.ui.PlayerControlView;
 import androidx.media3.ui.PlayerView;
 
 import su.sadrobot.yashlang.controller.StreamHelper;
@@ -96,7 +96,7 @@ public class WatchVideoActivity extends AppCompatActivity {
     private PlayerView videoPlayerView;
     private View audioPlayerView;
     private ImageView audioPlayerThumbImg;
-    private PlayerControlView videoPlayerControlView;
+    private LegacyPlayerControlView videoPlayerControlView;
     private TextView streamInfoTxt;
     private ImageButton prevVideoBtn;
     private ImageButton nextVideoBtn;
