@@ -937,6 +937,27 @@ public class ContentLoader {
         _vidStreams.addAll(extractor.getVideoStreams());
         _vidStreams.addAll(extractor.getVideoOnlyStreams());
 
+        // исключить из списка лишние потоки
+        // *.torrent - до тех пор, пока не добавлена поддержка (todo: не забыть вернуть, когда появится)
+        // *-fragmented.mp4 - фрагментированный mp4, играет, но глючновато (см https://github.com/sadr0b0t/yashlang/issues/229),
+        //   если делать поддержку, то учесть в интерфейсе
+        // *.m3u8 - пока не ясно, что с этим делать
+        final List<VideoStream> _vidStreamsFiltered = new ArrayList<>();
+        for (final VideoStream vs : _vidStreams) {
+            if (!vs.getUrl().endsWith("-fragmented.mp4") &&
+                    !vs.getUrl().endsWith(".m3u8") &&
+                    !vs.getUrl().endsWith(".torrent")) {
+                _vidStreamsFiltered.add(vs);
+                System.out.println(vs.getUrl());
+                System.out.println(vs.getManifestUrl());
+            }
+        }
+        _vidStreams.clear();
+        _vidStreams.addAll(_vidStreamsFiltered);
+
+        // это первичная предварителььная сортировка, которая, тем не менее,
+        // не влияет на отображение потоков в интерфейсе или на порядок их проигрывания,
+        // т.к. в этих случаях применяется дополнительная сортировка
         Collections.sort(_vidStreams, new Comparator<VideoStream>() {
             @Override
             public int compare(final VideoStream vs1, final VideoStream vs2) {
