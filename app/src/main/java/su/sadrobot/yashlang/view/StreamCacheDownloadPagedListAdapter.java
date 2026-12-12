@@ -152,7 +152,7 @@ public class StreamCacheDownloadPagedListAdapter extends PagedListAdapter<Stream
                     return oldItem.getVideoId() == newItem.getVideoId() &&
                             oldItem.getStreamType().equals(newItem.getStreamType()) &&
                             oldItem.getStreamTypeEnum().equals(newItem.getStreamTypeEnum()) &&
-                            oldItem.getStreamFormat().equals(newItem.getStreamFormat()) &&
+                            oldItem.getStreamFormatName().equals(newItem.getStreamFormatName()) &&
                             oldItem.getStreamResolution().equals(newItem.getStreamResolution());
                 }
             };
@@ -514,7 +514,7 @@ public class StreamCacheDownloadPagedListAdapter extends PagedListAdapter<Stream
         }
 
         holder.streamResolutionTxt.setText(item.getStreamResolution());
-        holder.streamFormatTxt.setText(item.getStreamFormat());
+        holder.streamFormatTxt.setText(item.getStreamFormatName());
 
         bindTaskProgress(item, taskController, holder);
         bindTaskState(item, taskController, holder);

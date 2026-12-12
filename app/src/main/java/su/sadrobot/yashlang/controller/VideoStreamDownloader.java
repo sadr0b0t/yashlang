@@ -96,7 +96,7 @@ public class VideoStreamDownloader {
                 // встречаются у роликов, один из которых включает поток аудио, а другой не включает)
                 final StreamHelper.StreamSources streamSources = ContentLoader.getInstance().extractStreams(videoItemUrl);
                 final StreamHelper.StreamInfo streamInfo = StreamHelper.findStreamByParams(streamSources,
-                        streamCache.getStreamTypeEnum(), streamCache.getStreamResolution(), streamCache.getStreamFormat());
+                        streamCache.getStreamTypeEnum(), streamCache.getStreamResolution(), streamCache.getStreamFormatName());
 
                 final String url = streamInfo.getUrl();
                 if (url == null) {

@@ -81,7 +81,7 @@ public class StreamCacheFsManager {
         // Или же увязывать кэш и видео не по id видео, а по адресу ролика.
         final String filename = streamCache.getVideoId() + "-" +
                 UUID.randomUUID().toString() + "-" +
-                streamCache.getStreamFormat() + "-" +
+                streamCache.getStreamFormatName() + "-" +
                 streamCache.getStreamResolution() +
                 "." + fileExt;
 

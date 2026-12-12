@@ -82,8 +82,8 @@ public class StreamCacheManager {
                     audioStreamCache.setVideoId(videoItem.getId());
                     audioStreamCache.setStreamType(audioStream.getStreamType());
                     audioStreamCache.setStreamResolution(audioStream.getResolution());
-                    audioStreamCache.setStreamFormat(audioStream.getFormatName());
-                    audioStreamCache.setStreamMimeType(audioStream.getFormatMimeType());
+                    audioStreamCache.setStreamFormatName(audioStream.getFormatName());
+                    audioStreamCache.setStreamFormatMimeType(audioStream.getFormatMimeType());
                     audioStreamCache.setStreamFormatSuffix(audioStream.getFormatSuffix());
                     audioStreamCache.setDownloaded(false);
 
