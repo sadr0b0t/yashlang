@@ -264,7 +264,13 @@ public class StreamHelperTest {
         System.out.println("***** TEST: dumpVideoStreamFromPeerTube *****");
         try {
             // здесь есть потоки с неопределенной длительностью
+            // Charge - Blender Open Movie
             final String itemUrl = "https://video.blender.org/videos/watch/04da454b-9893-4184-98f3-248d00625efe";
+            // здесь есть отдельная аудио-дорожка
+            // Making Of Sintel - Blender Open Movie
+            //final String itemUrl = "https://video.blender.org/videos/watch/6a12c7a4-6c0f-46db-a5fd-e212a83661f8";
+
+            // https://video.blender.org/videos/watch/04da454b-9893-4184-98f3-248d00625efe
             // для 720p
             // stream.resolution=720p
             // выдает url:
@@ -288,6 +294,33 @@ public class StreamHelperTest {
             // stream.height=0
             // stream.itag=-1
             // stream.itagitem=null
+
+            // https://video.blender.org/videos/watch/6a12c7a4-6c0f-46db-a5fd-e212a83661f8
+            // ...
+            // audio streams:
+            // stream.url=https://video.blender.org/object-storage/web_videos/8dfcceba-5d13-48df-8c6d-1a6f1acee476-0.mp4
+            // stream.format.name=MPEG-4
+            // stream.format.mime=video/mp4
+            // stream.format.suffix=mp4
+            // stream.quality=null
+            // stream.codec=null
+            // stream.bitrate=0
+            // stream.initstart=0
+            // stream.initend=0
+            // stream.itag=-1
+            // stream.itagitem=null
+            // stream.url=https://video.blender.org/lazy-static/torrents/ea925081-9857-476d-8f27-533dfc963c2a-0.torrent
+            // stream.format.name=MPEG-4
+            // stream.format.mime=video/mp4
+            // stream.format.suffix=mp4
+            // stream.quality=null
+            // stream.codec=null
+            // stream.bitrate=0
+            // stream.initstart=0
+            // stream.initend=0
+            // stream.itag=-1
+            // stream.itagitem=null
+
             NewPipe.init(DownloaderTestImpl.getInstance());
             final StreamExtractor extractor = ContentLoader.getInstance().getStreamExtractor(itemUrl);
             extractor.fetchPage();

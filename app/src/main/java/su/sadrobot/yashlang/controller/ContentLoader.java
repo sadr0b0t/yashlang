@@ -34,6 +34,7 @@ import org.schabi.newpipe.extractor.playlist.PlaylistExtractor;
 import org.schabi.newpipe.extractor.search.SearchExtractor;
 import org.schabi.newpipe.extractor.services.peertube.linkHandler.PeertubeChannelLinkHandlerFactory;
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeChannelLinkHandlerFactory;
+import org.schabi.newpipe.extractor.stream.AudioStream;
 import org.schabi.newpipe.extractor.stream.StreamExtractor;
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
@@ -929,6 +930,7 @@ public class ContentLoader {
         final StreamExtractor extractor = getStreamExtractor(itemUrl);
         extractor.fetchPage();
 
+        // потоки видео
         final List<VideoStream> _vidStreams = new ArrayList<>();
         // обычно getVideoStreams возвращает всего два варианта потоков: mp4 360p и mp4 720p,
         // иногда еще 144p, в любом случае низкое или среднее качество
@@ -948,8 +950,6 @@ public class ContentLoader {
                     !vs.getUrl().endsWith(".m3u8") &&
                     !vs.getUrl().endsWith(".torrent")) {
                 _vidStreamsFiltered.add(vs);
-                System.out.println(vs.getUrl());
-                System.out.println(vs.getManifestUrl());
             }
         }
         _vidStreams.clear();
@@ -969,9 +969,24 @@ public class ContentLoader {
         });
         Collections.reverse(_vidStreams);
 
+        // потоки аудио
+        final List<AudioStream> _audioStreams = new ArrayList<>();
+        _audioStreams.addAll(extractor.getAudioStreams());
+        // исключить из списка лишние потоки
+        // *.torrent - до тех пор, пока не добавлена поддержка (todo: не забыть вернуть, когда появится)
+        // "fragmented.mp4" и "m3u8" для потоков аудио не видел, поэтому их в код фильтра пока не добавляем
+        final List<AudioStream> _audioStreamsFiltered = new ArrayList<>();
+        for (final AudioStream as : _audioStreams) {
+            if (!as.getUrl().endsWith(".torrent")) {
+                _audioStreamsFiltered.add(as);
+            }
+        }
+        _audioStreams.clear();
+        _audioStreams.addAll(_audioStreamsFiltered);
+
         return new StreamHelper.StreamSources(
                 StreamHelper.toStreamInfoListFromVideoList(_vidStreams),
-                StreamHelper.toStreamInfoListFromAudioList(extractor.getAudioStreams()));
+                StreamHelper.toStreamInfoListFromAudioList(_audioStreams));
     }
 
     public PlaylistExtractorBundle getListExtractor(final String plUrl) throws ExtractionException {
