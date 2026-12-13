@@ -5,9 +5,39 @@
       "_comment": "// PeerTube"
     },
     {
-      "name": "Main Blender channel",
+      "name": "Blender Open Movies (playlist)",
+      "url": "https://video.blender.org/w/p/sAwZBgB3jjWRp78v83gxHU",
+      "thumb_url": "https://video.blender.org/lazy-static/thumbnails/playlist-46c5b355-27ed-49af-8417-b3832ff06994.jpg",
+      "type": "PT_PLAYLIST"
+    },
+    {
+      "name": "Open Movies: the making of (playlist)",
+      "url": "https://video.blender.org/w/p/dzmMLL24PVKqxGws4TFCo7",
+      "thumb_url": "https://video.blender.org/lazy-static/thumbnails/playlist-421aac47-8edf-4b5d-a48c-eaa7ad019cba.png",
+      "type": "PT_PLAYLIST"
+    },
+    {
+      "name": "Blender Open Movies",
+      "url": "https://video.blender.org/c/blender_open_movies/videos",
+      "thumb_url": "https://video.blender.org/lazy-static/avatars/2676b86b-94a3-4692-9601-f4e41dcbf72f.png",
+      "type": "PT_CHANNEL"
+    },
+    {
+      "name": "Blender",
       "url": "https://video.blender.org/c/blender_channel/videos",
-      "thumb_url": "https://video.blender.org/lazy-static/avatars/f955c809-9ff8-4152-9a9e-da60cfda75b2.png",
+      "thumb_url": "https://video.blender.org/lazy-static/avatars/5720b4a8-d244-4fae-a2bf-3474caa8f644.png",
+      "type": "PT_CHANNEL"
+    },
+    {
+      "name": "Blender Developers",
+      "url": "https://video.blender.org/c/blenderdevelopers/videos",
+      "thumb_url": "https://video.blender.org/lazy-static/avatars/04060492-3cfc-45a7-bfd9-968aeb3bfb1b.jpg",
+      "type": "PT_CHANNEL"
+    },
+    {
+      "name": "Blender Studio",
+      "url": "https://video.blender.org/c/blender_studio/videos",
+      "thumb_url": "https://video.blender.org/lazy-static/avatars/e2519482-f087-4965-899b-cc8b7a2921f0.webp",
       "type": "PT_CHANNEL"
     },
 
@@ -370,12 +400,6 @@
       "name": "Классика советского кино (официальный канал)",
       "url": "https://www.youtube.com/user/ClassicFilmRVisionTV",
       "thumb_url": "https://yt3.googleusercontent.com/a/AGF-l78fTaV6q6jL0CZuHFG1O-zQrBfFftDOxvQcAQ=s240-c-k-c0xffffffff-no-rj-mo",
-      "type": "YT_USER"
-    },
-    {
-      "name": "RVISION: Фильмы и сериалы",
-      "url": "https://www.youtube.com/c/RVisionChannel",
-      "thumb_url": "https://yt3.googleusercontent.com/a/AATXAJxsyKVxC4NKsqb1glTO0VbR2OLo_xptzYP1AOo5=s240-c-k-c0x00ffffff-no-rj",
       "type": "YT_USER"
     },
     {
