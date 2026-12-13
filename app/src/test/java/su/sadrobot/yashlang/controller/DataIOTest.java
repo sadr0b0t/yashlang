@@ -74,6 +74,7 @@ public class DataIOTest {
         // загрузка локального плейлиста - без поля url
         try {
             final String loadedFileContent = DataIO.loadFromResource("/su/sadrobot/yashlang/data/blender-open-movies-local-test.json");
+            //final String loadedFileContent = DataIO.loadFromResource("/su/sadrobot/yashlang/data/blender-open-movies-4devel.json");
 
             final PlaylistInfo playlistInfo = DataIO.loadPlaylistInfoFromJSON(loadedFileContent);
             System.out.println("name: " + playlistInfo.getName());
@@ -90,6 +91,7 @@ public class DataIOTest {
         // Пока не автотесты, а просто проверка, что загрузка файла работает
         try {
             final String loadedFileContent = DataIO.loadFromResource("/su/sadrobot/yashlang/data/blender-open-movies-local-test.json");
+            //final String loadedFileContent = DataIO.loadFromResource("/su/sadrobot/yashlang/data/blender-open-movies-4devel.json");
 
             final DataIO.PlaylistInfoWithVideoItems playlistInfoWithVideoItems = DataIO.loadVideoItemsFromJSON(loadedFileContent);
             final PlaylistInfo playlistInfo = playlistInfoWithVideoItems.getPlaylistInfo();

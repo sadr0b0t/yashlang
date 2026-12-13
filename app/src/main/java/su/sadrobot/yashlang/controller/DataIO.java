@@ -423,11 +423,9 @@ public class DataIO {
         PlaylistInfo playlistInfo = null;
 
         final JSONObject jsonRoot = new JSONObject(jsonString);
-        final JSONArray jsonVideos = jsonRoot.getJSONArray("videos");
 
-        if (jsonVideos.length() > 0) {
-            playlistInfo = loadPlaylistInfoFromJSON(jsonVideos.getJSONObject(0).getJSONObject("playlist_info"));
-        }
+        playlistInfo = loadPlaylistInfoFromJSON(jsonRoot.getJSONObject("playlist_info"));
+
         return playlistInfo;
     }
 
@@ -436,30 +434,27 @@ public class DataIO {
         final List<VideoItem> videoItems = new ArrayList<>();
 
         final JSONObject jsonRoot = new JSONObject(jsonString);
-        final JSONArray jsonVideos = jsonRoot.getJSONArray("videos");
 
-        if (jsonVideos.length() > 0) {
-            playlistInfo = loadPlaylistInfoFromJSON(jsonVideos.getJSONObject(0).getJSONObject("playlist_info"));
-            final JSONArray jsonVideoItems = jsonVideos.getJSONObject(0).getJSONArray("video_items");
+        playlistInfo = loadPlaylistInfoFromJSON(jsonRoot.getJSONObject("playlist_info"));
+        final JSONArray jsonVideoItems = jsonRoot.getJSONArray("video_items");
 
-            for (int i = 0; i < jsonVideoItems.length(); i++) {
-                final JSONObject jsonVideoItem = jsonVideoItems.getJSONObject(i);
-                final VideoItem videoItem = loadVideoItemFromJSON(jsonVideoItem);
+        for (int i = 0; i < jsonVideoItems.length(); i++) {
+            final JSONObject jsonVideoItem = jsonVideoItems.getJSONObject(i);
+            final VideoItem videoItem = loadVideoItemFromJSON(jsonVideoItem);
 
-                if (jsonVideoItem.has("stream_sources")) {
-                    final JSONArray jsonStreamSources = jsonVideoItem.getJSONArray("stream_sources");
-                    for (int j = 0; j < jsonStreamSources.length(); j++) {
-                        final JSONObject jsonStreamSource = jsonStreamSources.getJSONObject(j);
-                        final StreamHelper.StreamInfo streamInfo = loadStreamInfoFromJSON(jsonStreamSource);
-                        if (streamInfo.getStreamType() == StreamHelper.StreamType.AUDIO) {
-                            videoItem.getStreamSources().getAudioStreams().add(streamInfo);
-                        } else {
-                            videoItem.getStreamSources().getVideoStreams().add(streamInfo);
-                        }
+            if (jsonVideoItem.has("stream_sources")) {
+                final JSONArray jsonStreamSources = jsonVideoItem.getJSONArray("stream_sources");
+                for (int j = 0; j < jsonStreamSources.length(); j++) {
+                    final JSONObject jsonStreamSource = jsonStreamSources.getJSONObject(j);
+                    final StreamHelper.StreamInfo streamInfo = loadStreamInfoFromJSON(jsonStreamSource);
+                    if (streamInfo.getStreamType() == StreamHelper.StreamType.AUDIO) {
+                        videoItem.getStreamSources().getAudioStreams().add(streamInfo);
+                    } else {
+                        videoItem.getStreamSources().getVideoStreams().add(streamInfo);
                     }
                 }
-                videoItems.add(videoItem);
             }
+            videoItems.add(videoItem);
         }
         return new PlaylistInfoWithVideoItems(playlistInfo, videoItems);
     }
