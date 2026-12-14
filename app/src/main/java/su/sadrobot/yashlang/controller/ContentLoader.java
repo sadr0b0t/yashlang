@@ -695,7 +695,6 @@ public class ContentLoader {
         // из транзакции в переменную за пределами транзакции
         final int[] videoItemCount = {0};
 
-
         final VideoDatabase videodb = VideoDatabase.getDbInstance(context);
         // здесь false
         // System.out.println("BEFORE TRANSACTION: isDbLockedByCurrentThread=" + videodb.getOpenHelper().getWritableDatabase().isDbLockedByCurrentThread());
@@ -707,6 +706,10 @@ public class ContentLoader {
                     //System.out.println("INSIDE TRANSACTION: isDbLockedByCurrentThread=" + videodb.getOpenHelper().getWritableDatabase().isDbLockedByCurrentThread());
 
                     final PlaylistInfo playlistInfo = videodb.playlistInfoDao().getById(playlistId);
+                    if (playlistInfo.getUrl() == null || playlistInfo.getUrl().trim().isEmpty()) {
+                        taskController.setStatusMsg(context.getString(R.string.task_status_msg_playlist_url_null));
+                        throw new InterruptTransactionException(context.getString(R.string.task_status_msg_playlist_url_null));
+                    }
 
                     final List<VideoItem> videoItems = new ArrayList<>();
 

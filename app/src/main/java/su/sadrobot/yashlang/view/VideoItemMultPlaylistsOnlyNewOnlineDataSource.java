@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.view;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.content.Context;
@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import su.sadrobot.yashlang.ConfigOptions;
+import su.sadrobot.yashlang.R;
 import su.sadrobot.yashlang.controller.ContentLoader;
 import su.sadrobot.yashlang.controller.ThumbManager;
 import su.sadrobot.yashlang.model.VideoDatabase;
@@ -87,6 +88,9 @@ public class VideoItemMultPlaylistsOnlyNewOnlineDataSource extends AbstractVideo
                 NewPipe.init(DownloaderTestImpl.getInstance());
 
                 final String playlistUrl = VideoDatabase.getDbInstance(context).playlistInfoDao().getById(playlistId).getUrl();
+                if (playlistUrl == null || playlistUrl.trim().isEmpty()) {
+                    throw new Exception(context.getString(R.string.task_status_msg_playlist_url_null));
+                }
 
                 extractor = ContentLoader.getInstance().getListExtractor(playlistUrl).getStreamInfoItemListExtractor();
 

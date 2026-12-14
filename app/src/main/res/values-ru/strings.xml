@@ -263,4 +263,5 @@
     <string name="task_status_msg_unexpected_db_problem">НЕОЖИДАННАЯ проблема БД</string>
     <string name="task_status_msg_unexpected_import_playlist_problem">НЕОЖИДАННАЯ проблема при импортировании плейлиста</string>
     <string name="playlist_info_url_null">[локальный]</string>
+    <string name="task_status_msg_playlist_url_null">Локальный плейлист не обновляем</string>
 </resources>
