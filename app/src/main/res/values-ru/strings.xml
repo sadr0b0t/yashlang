@@ -59,7 +59,7 @@
     <string name="nothing_in_history">Здесь будет история просмотров</string>
     <string name="play_all">Играть всё</string>
     <string name="nothing_to_play">Нечего играть</string>
-    <string name="pt_or_yt">(PeerTube или YT)</string>
+    <string name="pt_or_yt">(PeerTube или YT или YaShlang JSON)</string>
     <string name="failed_to_load_new_items">Не получилось загрузить новые элементы</string>
     <string name="tab_item_playlists">Плейлисты</string>
     <string name="add_all">Добавить всё</string>
