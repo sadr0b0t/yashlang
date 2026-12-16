@@ -328,6 +328,7 @@ public class ContentLoader {
                     streamSource.setUrl(streamInfo.getUrl());
                     streamSource.setStreamType(streamInfo.getStreamType());
                     streamSource.setFormatName(streamInfo.getFormatName());
+                    streamSource.setFormatSuffix(streamInfo.getFormatSuffix());
                     streamSource.setResolution(streamInfo.getResolution());
 
                     videodb.streamSourceDao().insert(streamSource);
@@ -340,6 +341,7 @@ public class ContentLoader {
                     streamSource.setUrl(streamInfo.getUrl());
                     streamSource.setStreamType(streamInfo.getStreamType());
                     streamSource.setFormatName(streamInfo.getFormatName());
+                    streamSource.setFormatSuffix(streamInfo.getFormatSuffix());
                     streamSource.setResolution(streamInfo.getResolution());
 
                     videodb.streamSourceDao().insert(streamSource);

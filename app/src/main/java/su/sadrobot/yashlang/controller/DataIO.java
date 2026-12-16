@@ -414,7 +414,7 @@ public class DataIO {
                 "",
                 jsonStreamInfo.has("format_name") ? jsonStreamInfo.getString("format_name") : "",
                 "",
-                "",
+                jsonStreamInfo.has("format_suffix") ? jsonStreamInfo.getString("format_suffix") : "",
                 jsonStreamInfo.getString("url"));
         return streamInfo;
     }

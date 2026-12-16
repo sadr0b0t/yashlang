@@ -11,15 +11,17 @@
       "thumb_url": "https://video.blender.org/lazy-static/thumbnails/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5.jpg",
       "stream_sources": [
         {
-          "url": "https://video.blender.org/download/videos/generate/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5?videoFileIds=67",
+          "url": "https://video.blender.org/object-storage/web_videos/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5-720.mp4",
           "stream_type": "BOTH",
           "format_name": "MPEG-4",
+          "format_suffix": "mp4",
           "resolution": "720p"
         },
         {
-          "url": "https://video.blender.org/download/videos/generate/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5?videoFileIds=305",
+          "url": "https://video.blender.org/object-storage/web_videos/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5-240.mp4",
           "stream_type": "BOTH",
           "format_name": "MPEG-4",
+          "format_suffix": "mp4",
           "resolution": "240p"
         }
       ]
@@ -30,15 +32,17 @@
       "thumb_url": "https://video.blender.org/lazy-static/thumbnails/ffd458f8-adaf-4d95-8e09-8cbef33fd9b4.jpg",
       "stream_sources": [
         {
-          "url": "https://video.blender.org/download/videos/generate/04da454b-9893-4184-98f3-248d00625efe?videoFileIds=616130",
+          "url": "https://video.blender.org/object-storage/web_videos/01d4421b-55f7-4349-bb6c-b8aa3053ffe4-1080.mp4",
           "stream_type": "BOTH",
           "format_name": "MPEG-4",
+          "format_suffix": "mp4",
           "resolution": "1080p"
         },
         {
-          "url": "https://video.blender.org/download/videos/generate/04da454b-9893-4184-98f3-248d00625efe?videoFileIds=616129",
+          "url": "https://video.blender.org/object-storage/web_videos/70528f27-fd51-479f-8146-abb5a7a81fff-720.mp4",
           "stream_type": "BOTH",
           "format_name": "MPEG-4",
+          "format_suffix": "mp4",
           "resolution": "720p"
         }
       ]
@@ -49,15 +53,17 @@
       "thumb_url": "https://video.blender.org/lazy-static/thumbnails/7b2eff2a-35f2-4403-9d88-d0dd6e4b5ba1.jpg",
       "stream_sources": [
         {
-          "url": "https://video.blender.org/download/videos/generate/7b2eff2a-35f2-4403-9d88-d0dd6e4b5ba1?videoFileIds=6",
+          "url": "https://video.blender.org/object-storage/web_videos/7b2eff2a-35f2-4403-9d88-d0dd6e4b5ba1-1080.mp4",
           "stream_type": "BOTH",
           "format_name": "MPEG-4",
+          "format_suffix": "mp4",
           "resolution": "1080p"
         },
         {
-          "url": "https://video.blender.org/download/videos/generate/7b2eff2a-35f2-4403-9d88-d0dd6e4b5ba1?videoFileIds=10",
+          "url": "https://video.blender.org/object-storage/web_videos/7b2eff2a-35f2-4403-9d88-d0dd6e4b5ba1-240.mp4",
           "stream_type": "BOTH",
           "format_name": "MPEG-4",
+          "format_suffix": "mp4",
           "resolution": "240p"
         }
       ]

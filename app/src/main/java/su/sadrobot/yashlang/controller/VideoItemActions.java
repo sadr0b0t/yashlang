@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.controller;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.app.AlertDialog;
@@ -358,7 +358,7 @@ public class VideoItemActions {
                 });
 
                 // загрузить списки потоков видео и аудио
-                final StreamHelper.StreamSources streamSources = StreamHelper.fetchOnlineStreams(videoItem);
+                final StreamHelper.StreamSources streamSources = StreamHelper.fetchNonCachedStreams(context, videoItem);
                 StreamHelper.sortVideoStreamsDefault(streamSources.getVideoStreams());
                 StreamHelper.sortAudioStreamsDefault(streamSources.getAudioStreams());
                 if (streamSources.getVideoStreams().isEmpty() &&

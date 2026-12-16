@@ -65,10 +65,17 @@ public class StreamSource {
     private String streamType;
 
     /**
-     * Stream format name: MP4, WEBM etc
+     * Stream format name: MP4, MPEG-4, WEBM etc
      */
     @ColumnInfo(name = "format_name")
     private String formatName;
+
+    /**
+     * Stream format suffix: mp4, webm, mp3 etc
+     * (расширение файла при сохранении потока в файл)
+     */
+    @ColumnInfo(name = "format_suffix")
+    private String formatSuffix;
 
     /**
      * Stream resolution: "1080p", "720p", "480p", "360p", "240p", "144p" etc
@@ -122,6 +129,14 @@ public class StreamSource {
 
     public void setFormatName(String formatName) {
         this.formatName = formatName;
+    }
+
+    public String getFormatSuffix() {
+        return formatSuffix;
+    }
+
+    public void setFormatSuffix(String formatSuffix) {
+        this.formatSuffix = formatSuffix;
     }
 
     public String getResolution() {

@@ -107,19 +107,21 @@ public class DataIOTest {
 
                 final StreamHelper.StreamSources streamSources = videoItem.getStreamSources();
                 System.out.println("video streams: " + streamSources.getVideoStreams().size());
-                for (final StreamHelper.StreamInfo stramInfo : streamSources.getVideoStreams()) {
-                    System.out.println("stream.streamType: " + stramInfo.getStreamType().name());
-                    System.out.println("stream.formatName: " + stramInfo.getFormatName());
-                    System.out.println("stream.resolution: " + stramInfo.getResolution());
-                    System.out.println("stream.url: " + stramInfo.getUrl());
+                for (final StreamHelper.StreamInfo streamInfo : streamSources.getVideoStreams()) {
+                    System.out.println("stream.streamType: " + streamInfo.getStreamType().name());
+                    System.out.println("stream.formatName: " + streamInfo.getFormatName());
+                    System.out.println("stream.formatSuffix: " + streamInfo.getFormatSuffix());
+                    System.out.println("stream.resolution: " + streamInfo.getResolution());
+                    System.out.println("stream.url: " + streamInfo.getUrl());
                 }
 
                 System.out.println("audio streams: " + streamSources.getAudioStreams().size());
-                for (final StreamHelper.StreamInfo stramInfo : streamSources.getAudioStreams()) {
-                    System.out.println("stream.streamType: " + stramInfo.getStreamType().name());
-                    System.out.println("stream.formatName: " + stramInfo.getFormatName());
-                    System.out.println("stream.resolution: " + stramInfo.getResolution());
-                    System.out.println("stream.url: " + stramInfo.getUrl());
+                for (final StreamHelper.StreamInfo streamInfo : streamSources.getAudioStreams()) {
+                    System.out.println("stream.streamType: " + streamInfo.getStreamType().name());
+                    System.out.println("stream.formatName: " + streamInfo.getFormatName());
+                    System.out.println("stream.formatSuffix: " + streamInfo.getFormatSuffix());
+                    System.out.println("stream.resolution: " + streamInfo.getResolution());
+                    System.out.println("stream.url: " + streamInfo.getUrl());
                 }
             }
 

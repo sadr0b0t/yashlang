@@ -119,6 +119,7 @@ public class StreamHelper {
             this.online = true;
             this.streamType = streamSource.getStreamTypeEnum();
             this.formatName = streamSource.getFormatName();
+            this.formatSuffix = streamSource.getFormatSuffix();
             this.resolution = streamSource.getResolution();
             this.url = streamSource.getUrl();
         }
@@ -214,22 +215,24 @@ public class StreamHelper {
         final List<Exception> problems = new ArrayList<>();
 
         // получить онлайн-потоки
-        try {
-            StreamHelper.StreamSources onlineStreamSources = ContentLoader.getInstance().extractStreams(videoItem.getItemUrl());
+        if (videoItem.getItemUrl() != null && !videoItem.getItemUrl().isEmpty()) {
+            try {
+                StreamHelper.StreamSources onlineStreamSources = ContentLoader.getInstance().extractStreams(videoItem.getItemUrl());
 
-            // не добавлять потоки с url null
-            for (final StreamInfo stream : onlineStreamSources.getVideoStreams()) {
-                if (stream.getUrl() != null) {
-                    allVideoStreams.add(stream);
+                // не добавлять потоки с url null
+                for (final StreamInfo stream : onlineStreamSources.getVideoStreams()) {
+                    if (stream.getUrl() != null) {
+                        allVideoStreams.add(stream);
+                    }
                 }
-            }
-            for (final StreamInfo stream : onlineStreamSources.getAudioStreams()) {
-                if (stream.getUrl() != null) {
-                    allAudioStreams.add(stream);
+                for (final StreamInfo stream : onlineStreamSources.getAudioStreams()) {
+                    if (stream.getUrl() != null) {
+                        allAudioStreams.add(stream);
+                    }
                 }
+            } catch (ExtractionException | IOException e) {
+                problems.add(e);
             }
-        } catch (ExtractionException | IOException e) {
-            problems.add(e);
         }
 
         final StreamHelper.StreamSources streamSources = new StreamSources(allVideoStreams, allAudioStreams);
@@ -272,7 +275,7 @@ public class StreamHelper {
     }
 
     /**
-     * Добыть потоки для ролика - из базы данных
+     * Добыть потоки для ролика - автономные (из базы данных)
      *
      * @param videoItem
      * @return
@@ -301,7 +304,37 @@ public class StreamHelper {
     }
 
     /**
-     * Добыть потоки для ролика - локальные (из базы данных) и онлайн (по url через NewPipeExtractor)
+     * Добыть потоки для ролика - автономные (из базы данных) и онлайн (по url через NewPipeExtractor)
+     *
+     * @param context
+     * @param videoItem
+     *
+     * @return
+     */
+    public static StreamHelper.StreamSources fetchNonCachedStreams(
+            final Context context, final VideoItem videoItem) {
+        final List<StreamInfo> allVideoStreams = new ArrayList<>();
+        final List<StreamInfo> allAudioStreams = new ArrayList<>();
+        final List<Exception> problems = new ArrayList<>();
+
+        final StreamHelper.StreamSources dbStreamSources = fetchDbStreams(context, videoItem);
+        allVideoStreams.addAll(dbStreamSources.getVideoStreams());
+        allAudioStreams.addAll(dbStreamSources.getAudioStreams());
+        problems.addAll(dbStreamSources.problems);
+
+        final StreamHelper.StreamSources onlineStreamSources = fetchOnlineStreams(videoItem);
+        allVideoStreams.addAll(onlineStreamSources.getVideoStreams());
+        allAudioStreams.addAll(onlineStreamSources.getAudioStreams());
+        problems.addAll(onlineStreamSources.problems);
+
+        final StreamHelper.StreamSources streamSources = new StreamSources(allVideoStreams, allAudioStreams);
+        streamSources.problems.addAll(problems);
+        return streamSources;
+    }
+
+    /**
+     * Добыть потоки для ролика - кэшированные (из базы данных), автономные (из базы данных) и
+     * онлайн (по url через NewPipeExtractor)
      *
      * @param context
      * @param videoItem

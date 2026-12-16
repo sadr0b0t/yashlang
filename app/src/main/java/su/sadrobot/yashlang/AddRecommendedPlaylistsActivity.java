@@ -86,7 +86,7 @@ public class AddRecommendedPlaylistsActivity extends AppCompatActivity {
                         PlaylistInfo.PlaylistType.YASHLANG_JSON_PLAYLIST));
 
                 plList.add(new PlaylistInfo("Blender Open Movies (pastebin)",
-                        "https://pastebin.com/pwB1Ck1W",
+                        "https://pastebin.com/raw/hc05Xjse",
                         "https://video.blender.org/lazy-static/avatars/df50b04c-67e0-4317-822a-be1f1a2d85d3.png",
                         PlaylistInfo.PlaylistType.YASHLANG_JSON_PLAYLIST));
 

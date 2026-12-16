@@ -34,6 +34,7 @@ import java.net.URL;
 import su.sadrobot.yashlang.ConfigOptions;
 import su.sadrobot.yashlang.model.StreamCache;
 import su.sadrobot.yashlang.model.VideoDatabase;
+import su.sadrobot.yashlang.model.VideoItem;
 
 public class VideoStreamDownloader {
 
@@ -83,18 +84,18 @@ public class VideoStreamDownloader {
             // здесь нужно получить заново адрес потока по выбранным параметрам, т.к.
             // ютюбовские ссылки на потоки со временем перестают действовать
             // (один из параметров внутри ссылки так и называется - "expire")
-            final String videoItemUrl;
+            final VideoItem videoItem;
             if (streamCache.getVideoItem() != null) {
-                videoItemUrl = streamCache.getVideoItem().getItemUrl();
+                videoItem = streamCache.getVideoItem();
             } else {
-                videoItemUrl = VideoDatabase.getDbInstance(context).videoItemDao().getById(streamCache.getVideoId()).getItemUrl();
+                videoItem = VideoDatabase.getDbInstance(context).videoItemDao().getById(streamCache.getVideoId());
             }
 
             try {
                 // некоторые ролики ютюб имеют одинаковую комбинацию формат+разрешение. будем искать
                 // по формат+разрешение+тип-потока (в тех роликах, которые видел, одинаковое разрешение и формат
                 // встречаются у роликов, один из которых включает поток аудио, а другой не включает)
-                final StreamHelper.StreamSources streamSources = ContentLoader.getInstance().extractStreams(videoItemUrl);
+                final StreamHelper.StreamSources streamSources = StreamHelper.fetchNonCachedStreams(context, videoItem);
                 final StreamHelper.StreamInfo streamInfo = StreamHelper.findStreamByParams(streamSources,
                         streamCache.getStreamTypeEnum(), streamCache.getStreamResolution(), streamCache.getStreamFormatName());
 
