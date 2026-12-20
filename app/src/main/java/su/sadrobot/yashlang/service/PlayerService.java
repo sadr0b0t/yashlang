@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.service;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.app.Notification;
@@ -319,7 +319,7 @@ public class PlayerService extends Service {
                     setPlayerState(PlayerState.LOADED, null);
                 } else if (playbackState == Player.STATE_ENDED) {
                     // ролик завершился - переходим к следующему
-                    // TODO: сделайть экран с таймаутом секунд на 10, прогрессбаром и кнопкой
+                    // TODO: сделать экран с таймаутом секунд на 10, прогрессбаром и кнопкой
                     // перейти сейчас, отменить, играть заново текущий.
 
                     if (recommendationsProvider != null && recommendationsProvider.getVideoListAdapter().getItemCount() > 1) {
@@ -549,57 +549,71 @@ public class PlayerService extends Service {
     @Override
     public boolean onUnbind(final Intent intent) {
         isBound = false;
-        playerType = PlayerType.BACKGROUND;
-
         if (ConfigOptions.DEVEL_MODE_ON) {
             System.out.println("onUnbind: isBound=" + isBound);
         }
 
         // экран ушел на задний план
-        if (!ConfigOptions.getBackgroundPlaybackOn(this) || ConfigOptions.getPauseOnHide(this)) {
+        if (!ConfigOptions.getBackgroundPlaybackOn(this)) {
             // поставить на паузу
             // (текущая позиция будет сохранена в обработчике события постановки на паузу)
             exoPlayer.setPlayWhenReady(false);
-        }
 
-        // для таймера почему-то обязательно каждый раз создавать новую таску
-        notificationUpdateTask = new TimerTask() {
-            @Override
-            public void run() {
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        updateNotification();
-                    }
-                });
+            // вообще, сервис в режиме bind не должен быть запущен
+            // но на всякий случай все равно явно выключим
+            stopForeground(true);
+        } else {
+            playerType = PlayerType.BACKGROUND;
+
+            if (ConfigOptions.getPauseOnHide(this)) {
+                // поставить на паузу
+                // (текущая позиция будет сохранена в обработчике события постановки на паузу)
+                exoPlayer.setPlayWhenReady(false);
             }
-        };
-        notificationUpdateTimer.scheduleAtFixedRate(notificationUpdateTask, 0, NOTIFICATION_UPDATE_PERIOD_MS);
 
-        // экран плеера при скрытии отключается от сервиса
-        onPlayerActivityVisibilityChange(true);
+            // для таймера почему-то обязательно каждый раз создавать новую таску
+            notificationUpdateTask = new TimerTask() {
+                @Override
+                public void run() {
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            updateNotification();
+                        }
+                    });
+                }
+            };
 
-        // показать уведомление, когда экран плеера скрыт
-        startForeground(ConfigOptions.NOTIFICATION_ID_PLAYER, buildNotification());
+            // todo: включать таймер только во время проигрывания, чтобы обновлять прогресс
+            // все остальное пусть обновляется по событиям
+            // (например, прогресс загрузки из-за этих обновлений дергается)
+            notificationUpdateTimer.schedule(notificationUpdateTask, 0, NOTIFICATION_UPDATE_PERIOD_MS);
 
-        // Переходим в фон - по возможности (и по необходимости) переключить на дорожку аудио.
-        // Если дорожка и так аудио или оффлайн, то не переключаем - она в фоне тоже ок
-        // (то же самое: переключаем поток, если играет онлайн видео).
-        // Если пришлось переключить дорожку, то проигрывание начнется после загрузки дорожки -
-        // в этом случае повторим последние 5 секунд.
-        // Если дорожку переключать не пришлось, то проигрывание продолжится точно с места остановки.
-        // Если список потоков не загружен (currentVideo.getStreamSources() == null), начинать
-        // проигрывание здесь тоже не имеет смысла. Возможно, он сейчас в процессе загрузки
-        // в loadVideoItem(final VideoItem videoItem) и в таком случае он дальше сам вызовет
-        // playVideoItemStreams
-        if (currentVideo != null && currentVideo.getStreamSources() != null &&
-                (currentVideo.getPlaybackStreams() == null ||
-                (currentVideo.getPlaybackStreams() != null && currentVideo.getPlaybackStreams().getVideoStream() != null &&
-                        currentVideo.getPlaybackStreams().getVideoStream().isOnline())) ) {
-            saveVideoCurrPos();
-            // выберет другой поток для нового типа плеера
-            setPlayerState(PlayerState.LOADING, null);
-            playVideoItemStreams(currentVideo, ConfigOptions.SEEK_BACK_ON_RESUME_MILLIS, !exoPlayer.getPlayWhenReady());
+            // экран плеера при скрытии отключается от сервиса
+            onPlayerActivityVisibilityChange(true);
+
+            // показать уведомление, когда экран плеера скрыт
+            startForeground(ConfigOptions.NOTIFICATION_ID_PLAYER, buildNotification());
+
+            // Переходим в фон - по возможности (и по необходимости) переключить на дорожку аудио.
+            // Если дорожка и так аудио или оффлайн, то не переключаем - она в фоне тоже ок
+            // (то же самое: переключаем поток, если играет онлайн видео).
+            // Если пришлось переключить дорожку, то проигрывание начнется после загрузки дорожки -
+            // в этом случае повторим последние 5 секунд.
+            // Если дорожку переключать не пришлось, то проигрывание продолжится точно с места остановки.
+            // Если список потоков не загружен (currentVideo.getStreamSources() == null), начинать
+            // проигрывание здесь тоже не имеет смысла. Возможно, он сейчас в процессе загрузки
+            // в loadVideoItem(final VideoItem videoItem) и в таком случае он дальше сам вызовет
+            // playVideoItemStreams
+            if (currentVideo != null && currentVideo.getStreamSources() != null &&
+                    (currentVideo.getPlaybackStreams() == null ||
+                            (currentVideo.getPlaybackStreams() != null && currentVideo.getPlaybackStreams().getVideoStream() != null &&
+                                    currentVideo.getPlaybackStreams().getVideoStream().isOnline()))) {
+                saveVideoCurrPos();
+                // выберет другой поток для нового типа плеера
+                setPlayerState(PlayerState.LOADING, null);
+                playVideoItemStreams(currentVideo, ConfigOptions.SEEK_BACK_ON_RESUME_MILLIS, !exoPlayer.getPlayWhenReady());
+            }
         }
 
         // true, чтобы при повторном подключении был вызван onRebind
@@ -698,6 +712,14 @@ public class PlayerService extends Service {
         final PendingIntent reloadPendingIntent = PendingIntent.getService(this, 6,
                 reloadIntent, PendingIntent.FLAG_IMMUTABLE);
 
+        // Вот так делать (использовать повторно RemoteView в уведомлении) ни в коем случае нельзя,
+        // иначе будут довольно странные и не очень легко уловимые глюки с исчезающим уведомлением
+        // и (дополнительно) вылетом сервиса с TransactionTooLargeException
+        //if (notificationPlayerControlsView == null) {
+        //    notificationPlayerControlsView = new RemoteViews(getApplicationContext().getPackageName(),
+        //            R.layout.notification_player_controls);
+        //}
+        // Создаем новый RemoteView каждый раз новый обязательно
         notificationPlayerControlsView = new RemoteViews(getApplicationContext().getPackageName(),
                 R.layout.notification_player_controls);
 
@@ -711,72 +733,102 @@ public class PlayerService extends Service {
         notificationPlayerControlsView.setOnClickPendingIntent(R.id.video_load_error_txt, reloadPendingIntent);
 
         if (currentVideo != null) {
-            notificationPlayerControlsView.setBitmap(R.id.video_thumb_img, "setImageBitmap", currentVideo.getThumbBitmap());
-            notificationPlayerControlsView.setCharSequence(R.id.video_name_txt, "setText", currentVideo.getName());
+            if (currentVideo.getThumbBitmap() != null) {
+                if (ConfigOptions.DEVEL_MODE_ON) {
+                    System.out.println("currentVideo.bitmap:" +
+                            " width=" + currentVideo.getThumbBitmap().getWidth() +
+                            ", height=" + currentVideo.getThumbBitmap().getWidth());
+                }
+                // Как выяснилось, относительно большие картинки могут убить всё уведомление так, что
+                // оно исчезает и потом совсем перестает появляться (от уведомления остаётся только пустая
+                // системаня плашка с заголовком, но содержимого RemoteView нет).
+                // С картинками поменьше этой проблемы нет.
+                // экспериментально:
+                // не ок: currentVideo.bitmap: width=1920, height=1920
+                // ок: currentVideo.bitmap: width=1280, height=1280
+                // уменьшение размера картинки перед отправкой решает проблему
+                //notificationPlayerControlsView.setImageViewBitmap(R.id.video_thumb_img, currentVideo.getThumbBitmap());
+                notificationPlayerControlsView.setImageViewBitmap(R.id.video_thumb_img,
+                        Bitmap.createScaledBitmap(currentVideo.getThumbBitmap(),
+                                120,
+                                120 * currentVideo.getThumbBitmap().getHeight() / currentVideo.getThumbBitmap().getWidth(),
+                                true));
+            } else {
+                notificationPlayerControlsView.setImageViewResource(R.id.video_thumb_img, R.drawable.ic_yashlang_thumb);
+            }
+
+            notificationPlayerControlsView.setTextViewText(R.id.video_name_txt, currentVideo.getName());
 
             if (recommendationsProvider == null || recommendationsProvider.getVideoListAdapter() == null || recommendationsProvider.getVideoListAdapter().getItemCount() < 2) {
-                notificationPlayerControlsView.setInt(R.id.prev_video_btn, "setVisibility", View.INVISIBLE);
-                notificationPlayerControlsView.setInt(R.id.next_video_btn, "setVisibility", View.INVISIBLE);
+                notificationPlayerControlsView.setViewVisibility(R.id.prev_video_btn, View.INVISIBLE);
+                notificationPlayerControlsView.setViewVisibility(R.id.next_video_btn, View.INVISIBLE);
             } else {
-                notificationPlayerControlsView.setInt(R.id.prev_video_btn, "setVisibility", getPlaybackHistory().size() > 1 ? View.VISIBLE : View.INVISIBLE);
-                notificationPlayerControlsView.setInt(R.id.next_video_btn, "setVisibility", View.VISIBLE);
+                notificationPlayerControlsView.setViewVisibility(R.id.prev_video_btn, getPlaybackHistory().size() > 1 ? View.VISIBLE : View.INVISIBLE);
+                notificationPlayerControlsView.setViewVisibility(R.id.next_video_btn, View.VISIBLE);
             }
 
             if (playerState == PlayerState.LOADED) {
                 if (exoPlayer.isPlaying()) {
-                    notificationPlayerControlsView.setInt(R.id.play_btn, "setVisibility", View.GONE);
-                    notificationPlayerControlsView.setInt(R.id.pause_btn, "setVisibility", View.VISIBLE);
+                    notificationPlayerControlsView.setViewVisibility(R.id.play_btn, View.GONE);
+                    notificationPlayerControlsView.setViewVisibility(R.id.pause_btn, View.VISIBLE);
                 } else {
-                    notificationPlayerControlsView.setInt(R.id.play_btn, "setVisibility", View.VISIBLE);
-                    notificationPlayerControlsView.setInt(R.id.pause_btn, "setVisibility", View.GONE);
+                    notificationPlayerControlsView.setViewVisibility(R.id.play_btn, View.VISIBLE);
+                    notificationPlayerControlsView.setViewVisibility(R.id.pause_btn, View.GONE);
                 }
-                notificationPlayerControlsView.setInt(R.id.video_load_progress, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.video_load_error_txt, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.video_duration_txt, "setVisibility", View.VISIBLE);
-                notificationPlayerControlsView.setInt(R.id.video_curr_time_txt, "setVisibility", View.VISIBLE);
-                notificationPlayerControlsView.setInt(R.id.video_progress, "setVisibility", View.VISIBLE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_load_progress, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_load_error_txt, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_duration_txt, View.VISIBLE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_curr_time_txt, View.VISIBLE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_progress, View.VISIBLE);
 
-                notificationPlayerControlsView.setCharSequence(R.id.video_duration_txt, "setText", StringFormatUtil.formatDuration(this, currentVideo.getDuration()));
-                notificationPlayerControlsView.setCharSequence(R.id.video_curr_time_txt, "setText", StringFormatUtil.formatCurrTime(exoPlayer.getContentPosition() / 1000));
-                notificationPlayerControlsView.setInt(R.id.video_progress, "setMax", (int) exoPlayer.getDuration() / 1000);
-                notificationPlayerControlsView.setInt(R.id.video_progress, "setProgress", (int) exoPlayer.getContentPosition() / 1000);
+                notificationPlayerControlsView.setTextViewText(R.id.video_duration_txt,
+                        StringFormatUtil.formatDuration(this, currentVideo.getDuration()));
+                notificationPlayerControlsView.setTextViewText(R.id.video_curr_time_txt,
+                        StringFormatUtil.formatCurrTime(exoPlayer.getContentPosition() / 1000));
+                notificationPlayerControlsView.setProgressBar(R.id.video_progress,
+                        (int) exoPlayer.getDuration() / 1000,(int) exoPlayer.getContentPosition() / 1000, false);
             } else if (playerState == PlayerState.LOADING) {
-                notificationPlayerControlsView.setInt(R.id.play_btn, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.pause_btn, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.video_load_progress, "setVisibility", View.VISIBLE);
-                notificationPlayerControlsView.setInt(R.id.video_load_error_txt, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.video_duration_txt, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.video_curr_time_txt, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.video_progress, "setVisibility", View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.play_btn, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.pause_btn, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_load_progress, View.VISIBLE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_load_error_txt, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_duration_txt, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_curr_time_txt, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_progress, View.GONE);
             } else if (playerState == PlayerState.ERROR) {
-                notificationPlayerControlsView.setInt(R.id.play_btn, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.pause_btn, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.video_load_progress, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.video_load_error_txt, "setVisibility", View.VISIBLE);
-                notificationPlayerControlsView.setInt(R.id.video_duration_txt, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.video_curr_time_txt, "setVisibility", View.GONE);
-                notificationPlayerControlsView.setInt(R.id.video_progress, "setVisibility", View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.play_btn, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.pause_btn, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_load_progress, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_load_error_txt, View.VISIBLE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_duration_txt, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_curr_time_txt, View.GONE);
+                notificationPlayerControlsView.setViewVisibility(R.id.video_progress, View.GONE);
             }
         }
 
         // https://developer.android.com/training/notify-user/build-notification
         return new NotificationCompat.Builder(this, getString(R.string.notification_channel_player_id))
                 .setSmallIcon(android.R.drawable.ic_media_play)
-                .setContent(notificationPlayerControlsView)
+                .setCustomContentView(notificationPlayerControlsView)
+                .setCustomBigContentView(notificationPlayerControlsView)
                 .setContentIntent(gotoPlayerPendingIntent)
                 .build();
     }
 
     private void updateNotification() {
         if (ConfigOptions.DEVEL_MODE_ON) {
-            System.out.println("PlayerService:updateNotification: isBound=" + isBound + " _isRunning=" + _isRunning + ", do update=" + (!isBound && _isRunning));
+            System.out.println("PlayerService:updateNotification:" +
+                    " BackgroundPlaybackOn=" + ConfigOptions.getBackgroundPlaybackOn(this) +
+                    " isBound=" + isBound +
+                    " _isRunning=" + _isRunning +
+                    ", do update=" + (ConfigOptions.getBackgroundPlaybackOn(this) && !isBound && _isRunning));
         }
-        if (!isBound && _isRunning) {
-            if (ConfigOptions.DEVEL_MODE_ON) {
+        if (ConfigOptions.getBackgroundPlaybackOn(this) && !isBound && _isRunning) {
+            if (ConfigOptions.DEVEL_MODE_ON && false) {
                 System.out.println("PlayerService:updateNotification -> notificationManager.notify");
             }
-            // проверяем _isRunning тоже, т.к. может произойти ситуация, когда пльзователь
-            // оставновил сервис командой stoSelf, но команда добавить обновление уже отправлена
+            // проверяем _isRunning тоже, т.к. может произойти ситуация, когда пользователь
+            // оставновил сервис командой stopSelf, но команда добавить обновление уже отправлена
             // и уведомление добавляется после того, как сервис остановлен
             final NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
             notificationManager.notify(ConfigOptions.NOTIFICATION_ID_PLAYER, buildNotification());

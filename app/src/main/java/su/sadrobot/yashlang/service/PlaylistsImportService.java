@@ -149,7 +149,7 @@ public class PlaylistsImportService extends Service {
         createNotificationChannels();
         startForeground(ConfigOptions.NOTIFICATION_ID_IMPORT_PLAYLIST, buildNotificationWithProgress());
 
-        notificationUpdateTimer.scheduleAtFixedRate(notificationUpdateTask, 0, NOTIFICATION_UPDATE_PERIOD_MS);
+        notificationUpdateTimer.schedule(notificationUpdateTask, 0, NOTIFICATION_UPDATE_PERIOD_MS);
     }
 
     @Override

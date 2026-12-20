@@ -10,11 +10,11 @@ package su.sadrobot.yashlang.service;
  *
  * YaShlang is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YaShlang.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YaShlang. If not, see <http://www.gnu.org/licenses/>.
  */
 
 import android.app.Notification;
@@ -110,7 +110,7 @@ public class StreamCacheDownloadService extends Service {
         createNotificationChannels();
         startForeground(ConfigOptions.NOTIFICATION_ID_DOWNLOAD_STREAM, buildNotificationWithProgress());
 
-        notificationUpdateTimer.scheduleAtFixedRate(notificationUpdateTask, 0, NOTIFICATION_UPDATE_PERIOD_MS);
+        notificationUpdateTimer.schedule(notificationUpdateTask, 0, NOTIFICATION_UPDATE_PERIOD_MS);
     }
 
     @Override
