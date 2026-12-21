@@ -261,6 +261,7 @@ public class PlayerService extends Service {
 
     // уведомления
     private RemoteViews notificationPlayerControlsView;
+    private RemoteViews notificationPlayerControlsBigView;
 
     // внешнее подключение
     private IBinder serviceBinder;
@@ -719,10 +720,18 @@ public class PlayerService extends Service {
         //    notificationPlayerControlsView = new RemoteViews(getApplicationContext().getPackageName(),
         //            R.layout.notification_player_controls);
         //}
+        //if (notificationPlayerControlsBigView == null) {
+        //    notificationPlayerControlsBigView = new RemoteViews(getApplicationContext().getPackageName(),
+        //            R.layout.notification_player_controls);
+        //}
+
         // Создаем новый RemoteView каждый раз новый обязательно
         notificationPlayerControlsView = new RemoteViews(getApplicationContext().getPackageName(),
                 R.layout.notification_player_controls);
+        notificationPlayerControlsBigView = new RemoteViews(getApplicationContext().getPackageName(),
+                R.layout.notification_player_controls_big);
 
+        // обычное уведомление
         notificationPlayerControlsView.setProgressBar(R.id.video_progress, 100, 10, false);
         notificationPlayerControlsView.setOnClickPendingIntent(R.id.play_btn, playPendingIntent);
         notificationPlayerControlsView.setOnClickPendingIntent(R.id.pause_btn, pausePendingIntent);
@@ -748,10 +757,11 @@ public class PlayerService extends Service {
                 // ок: currentVideo.bitmap: width=1280, height=1280
                 // уменьшение размера картинки перед отправкой решает проблему
                 //notificationPlayerControlsView.setImageViewBitmap(R.id.video_thumb_img, currentVideo.getThumbBitmap());
+                // здесь отталкиваемся от максимальной ширины 60dp
                 notificationPlayerControlsView.setImageViewBitmap(R.id.video_thumb_img,
                         Bitmap.createScaledBitmap(currentVideo.getThumbBitmap(),
-                                120,
-                                120 * currentVideo.getThumbBitmap().getHeight() / currentVideo.getThumbBitmap().getWidth(),
+                                60,
+                                60 * currentVideo.getThumbBitmap().getHeight() / currentVideo.getThumbBitmap().getWidth(),
                                 true));
             } else {
                 notificationPlayerControlsView.setImageViewResource(R.id.video_thumb_img, R.drawable.ic_yashlang_thumb);
@@ -779,14 +789,11 @@ public class PlayerService extends Service {
                 notificationPlayerControlsView.setViewVisibility(R.id.video_load_error_txt, View.GONE);
                 notificationPlayerControlsView.setViewVisibility(R.id.video_duration_txt, View.VISIBLE);
                 notificationPlayerControlsView.setViewVisibility(R.id.video_curr_time_txt, View.VISIBLE);
-                notificationPlayerControlsView.setViewVisibility(R.id.video_progress, View.VISIBLE);
 
                 notificationPlayerControlsView.setTextViewText(R.id.video_duration_txt,
                         StringFormatUtil.formatDuration(this, currentVideo.getDuration()));
                 notificationPlayerControlsView.setTextViewText(R.id.video_curr_time_txt,
                         StringFormatUtil.formatCurrTime(exoPlayer.getContentPosition() / 1000));
-                notificationPlayerControlsView.setProgressBar(R.id.video_progress,
-                        (int) exoPlayer.getDuration() / 1000,(int) exoPlayer.getContentPosition() / 1000, false);
             } else if (playerState == PlayerState.LOADING) {
                 notificationPlayerControlsView.setViewVisibility(R.id.play_btn, View.GONE);
                 notificationPlayerControlsView.setViewVisibility(R.id.pause_btn, View.GONE);
@@ -794,7 +801,6 @@ public class PlayerService extends Service {
                 notificationPlayerControlsView.setViewVisibility(R.id.video_load_error_txt, View.GONE);
                 notificationPlayerControlsView.setViewVisibility(R.id.video_duration_txt, View.GONE);
                 notificationPlayerControlsView.setViewVisibility(R.id.video_curr_time_txt, View.GONE);
-                notificationPlayerControlsView.setViewVisibility(R.id.video_progress, View.GONE);
             } else if (playerState == PlayerState.ERROR) {
                 notificationPlayerControlsView.setViewVisibility(R.id.play_btn, View.GONE);
                 notificationPlayerControlsView.setViewVisibility(R.id.pause_btn, View.GONE);
@@ -802,15 +808,98 @@ public class PlayerService extends Service {
                 notificationPlayerControlsView.setViewVisibility(R.id.video_load_error_txt, View.VISIBLE);
                 notificationPlayerControlsView.setViewVisibility(R.id.video_duration_txt, View.GONE);
                 notificationPlayerControlsView.setViewVisibility(R.id.video_curr_time_txt, View.GONE);
-                notificationPlayerControlsView.setViewVisibility(R.id.video_progress, View.GONE);
             }
         }
+
+        // большое уведомление (big view)
+        notificationPlayerControlsBigView.setProgressBar(R.id.video_progress, 100, 10, false);
+        notificationPlayerControlsBigView.setOnClickPendingIntent(R.id.play_btn, playPendingIntent);
+        notificationPlayerControlsBigView.setOnClickPendingIntent(R.id.pause_btn, pausePendingIntent);
+        notificationPlayerControlsBigView.setOnClickPendingIntent(R.id.prev_video_btn, prevPendingIntent);
+        notificationPlayerControlsBigView.setOnClickPendingIntent(R.id.next_video_btn, nextPendingIntent);
+        notificationPlayerControlsBigView.setOnClickPendingIntent(R.id.stop_btn, stopPendingIntent);
+        notificationPlayerControlsBigView.setOnClickPendingIntent(R.id.stop_btn, stopPendingIntent);
+        notificationPlayerControlsBigView.setOnClickPendingIntent(R.id.video_load_error_txt, reloadPendingIntent);
+
+        if (currentVideo != null) {
+            if (currentVideo.getThumbBitmap() != null) {
+                // Как выяснилось, относительно большие картинки могут убить всё уведомление так, что
+                // оно исчезает и потом совсем перестает появляться (от уведомления остаётся только пустая
+                // системаня плашка с заголовком, но содержимого RemoteView нет).
+                // С картинками поменьше этой проблемы нет.
+                // экспериментально:
+                // не ок: currentVideo.bitmap: width=1920, height=1920
+                // ок: currentVideo.bitmap: width=1280, height=1280
+                // уменьшение размера картинки перед отправкой решает проблему
+                //notificationPlayerControlsView.setImageViewBitmap(R.id.video_thumb_img, currentVideo.getThumbBitmap());
+                // здесь отталкиваемся от максимальной высоты 200dp
+                notificationPlayerControlsBigView.setImageViewBitmap(R.id.video_thumb_img,
+                        Bitmap.createScaledBitmap(currentVideo.getThumbBitmap(),
+                                200 * currentVideo.getThumbBitmap().getWidth() / currentVideo.getThumbBitmap().getHeight(),
+                                200,
+                                true));
+            } else {
+                notificationPlayerControlsBigView.setImageViewResource(R.id.video_thumb_img, R.drawable.ic_yashlang_thumb);
+            }
+
+            notificationPlayerControlsBigView.setTextViewText(R.id.video_name_txt, currentVideo.getName());
+
+            if (recommendationsProvider == null || recommendationsProvider.getVideoListAdapter() == null || recommendationsProvider.getVideoListAdapter().getItemCount() < 2) {
+                notificationPlayerControlsBigView.setViewVisibility(R.id.prev_video_btn, View.INVISIBLE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.next_video_btn, View.INVISIBLE);
+            } else {
+                notificationPlayerControlsBigView.setViewVisibility(R.id.prev_video_btn, getPlaybackHistory().size() > 1 ? View.VISIBLE : View.INVISIBLE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.next_video_btn, View.VISIBLE);
+            }
+
+            if (playerState == PlayerState.LOADED) {
+                if (exoPlayer.isPlaying()) {
+                    notificationPlayerControlsBigView.setViewVisibility(R.id.play_btn, View.GONE);
+                    notificationPlayerControlsBigView.setViewVisibility(R.id.pause_btn, View.VISIBLE);
+                } else {
+                    notificationPlayerControlsBigView.setViewVisibility(R.id.play_btn, View.VISIBLE);
+                    notificationPlayerControlsBigView.setViewVisibility(R.id.pause_btn, View.GONE);
+                }
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_load_progress, View.GONE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_load_error_txt, View.GONE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_duration_txt, View.VISIBLE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_curr_time_txt, View.VISIBLE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_progress, View.VISIBLE);
+
+                notificationPlayerControlsBigView.setTextViewText(R.id.video_duration_txt,
+                        StringFormatUtil.formatDuration(this, currentVideo.getDuration()));
+                notificationPlayerControlsBigView.setTextViewText(R.id.video_curr_time_txt,
+                        StringFormatUtil.formatCurrTime(exoPlayer.getContentPosition() / 1000));
+                notificationPlayerControlsBigView.setProgressBar(R.id.video_progress,
+                        (int) exoPlayer.getDuration() / 1000,(int) exoPlayer.getContentPosition() / 1000, false);
+            } else if (playerState == PlayerState.LOADING) {
+                notificationPlayerControlsBigView.setViewVisibility(R.id.play_btn, View.GONE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.pause_btn, View.GONE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_load_progress, View.VISIBLE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_load_error_txt, View.GONE);
+                // здесь важно делать этот нижний блок с програссом видео невидимым INVISIBLE, а не
+                // полностью убранным GONE, т.к. в режиме GONE панель управления роликом сжимается по вертикали
+                // и уведомление непрятно и заметно дергается при переключении роликов
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_duration_txt, View.INVISIBLE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_curr_time_txt, View.INVISIBLE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_progress, View.INVISIBLE);
+            } else if (playerState == PlayerState.ERROR) {
+                notificationPlayerControlsBigView.setViewVisibility(R.id.play_btn, View.GONE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.pause_btn, View.GONE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_load_progress, View.GONE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_load_error_txt, View.VISIBLE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_duration_txt, View.INVISIBLE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_curr_time_txt, View.INVISIBLE);
+                notificationPlayerControlsBigView.setViewVisibility(R.id.video_progress, View.INVISIBLE);
+            }
+        }
+
 
         // https://developer.android.com/training/notify-user/build-notification
         return new NotificationCompat.Builder(this, getString(R.string.notification_channel_player_id))
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setCustomContentView(notificationPlayerControlsView)
-                .setCustomBigContentView(notificationPlayerControlsView)
+                .setCustomBigContentView(notificationPlayerControlsBigView)
                 .setContentIntent(gotoPlayerPendingIntent)
                 .build();
     }
