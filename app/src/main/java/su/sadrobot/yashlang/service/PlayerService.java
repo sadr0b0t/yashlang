@@ -1132,13 +1132,13 @@ public class PlayerService extends Service {
             // для текущего кэша, да
             _currentVideo.setPausedAt(_currentPos);
 
-            new Thread(new Runnable() {
+            videoLoaderExecutor.execute(new Runnable() {
                 @Override
                 public void run() {
                     VideoDatabase.getDbInstance(PlayerService.this).
                             videoItemDao().setPausedAt(_currentVideo.getId(), _currentPos);
                 }
-            }).start();
+            });
         }
     }
 
@@ -1153,19 +1153,19 @@ public class PlayerService extends Service {
             // для текущего кэша, да
             _currentVideo.setPausedAt(0);
 
-            new Thread(new Runnable() {
+            videoLoaderExecutor.execute(new Runnable() {
                 @Override
                 public void run() {
                     VideoDatabase.getDbInstance(PlayerService.this).
                             videoItemDao().setPausedAt(_currentVideo.getId(), 0);
                 }
-            }).start();
+            });
         }
     }
 
     public void playVideoItem(final long videoId, final boolean resetCurrPos) {
         if (videoId != VideoItem.ID_NONE) {
-            new Thread(new Runnable() {
+            videoLoaderExecutor.execute(new Runnable() {
                 @Override
                 public void run() {
                     final VideoItem videoItem = VideoDatabase.getDbInstance(
@@ -1178,13 +1178,13 @@ public class PlayerService extends Service {
                         }
                     });
                 }
-            }).start();
+            });
         }
     }
 
     public void playVideoItem(final String videoItemUrl, final boolean resetCurrPos) {
         if (videoItemUrl != null) {
-            new Thread(new Runnable() {
+            videoLoaderExecutor.execute(new Runnable() {
                 @Override
                 public void run() {
                     // грузим информацию из онлайна
@@ -1204,7 +1204,7 @@ public class PlayerService extends Service {
                         }
                     });
                 }
-            }).start();
+            });
         }
     }
 
