@@ -10,6 +10,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:gravity="left"
+        android:layout_marginLeft="2dp"
         android:maxLines="1"
         android:textSize="14sp"
         android:textStyle="bold" />
@@ -23,6 +24,7 @@
             android:id="@+id/video_thumb_img"
             android:layout_width="60dp"
             android:layout_height="match_parent"
+            android:layout_marginLeft="2dp"
             android:layout_marginRight="2dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_yashlang_thumb" />
