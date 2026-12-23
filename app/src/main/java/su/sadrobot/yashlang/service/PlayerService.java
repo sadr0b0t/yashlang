@@ -485,24 +485,6 @@ public class PlayerService extends Service {
         }
         stopForeground(true);
 
-        // Переходим в плеер на экране - играть видео.
-        // Если дорожка и так видео, то не переключаем - она и так ок
-        // (сейчас такое может быть, если мы переключились в фон с текущего ролика, у которого
-        // играла дорожка видео+аудио оффлайн, - в этом случае при переходе в фон потоки не переключали,
-        // а потом на текущем же ролике вернулись обратно на экран)
-        // Если список потоков не загружен (currentVideo.getStreamSources() == null), начинать
-        // проигрывание здесь тоже не имеет смысла. Возможно, он сейчас в процессе загрузки
-        // в loadVideoItem(final VideoItem videoItem) и в таком случае он дальше сам вызовет
-        // playVideoItemStreams
-        if (currentVideo != null && currentVideo.getStreamSources() != null &&
-                (currentVideo.getPlaybackStreams() == null ||
-                (currentVideo.getPlaybackStreams() != null && currentVideo.getPlaybackStreams().getVideoStream() == null)) ) {
-            saveVideoCurrPos();
-            // выберет другой поток для нового типа плеера
-            setPlayerState(PlayerState.LOADING, null);
-            playVideoItemStreams(currentVideo, ConfigOptions.SEEK_BACK_ON_RESUME_MILLIS, !exoPlayer.getPlayWhenReady());
-        }
-
         if (serviceBinder == null) {
             serviceBinder = new PlayerServiceBinder();
         }
@@ -527,24 +509,6 @@ public class PlayerService extends Service {
             notificationUpdateTask = null;
         }
         stopForeground(true);
-
-        // Переходим в плеер на экране - играть видео.
-        // Если дорожка и так видео, то не переключаем - она и так ок
-        // (сейчас такое может быть, если мы переключились в фон с текущего ролика, у которого
-        // играла дорожка видео+аудио оффлайн, - в этом случае при переходе в фон потоки не переключали,
-        // а потом на текущем же ролике вернулись обратно на экран)
-        // Если список потоков не загружен (currentVideo.getStreamSources() == null), начинать
-        // проигрывание здесь тоже не имеет смысла. Возможно, он сейчас в процессе загрузки
-        // в loadVideoItem(final VideoItem videoItem) и в таком случае он дальше сам вызовет
-        // playVideoItemStreams
-        if (currentVideo != null && currentVideo.getStreamSources() != null &&
-                (currentVideo.getPlaybackStreams() == null ||
-                (currentVideo.getPlaybackStreams() != null && currentVideo.getPlaybackStreams().getVideoStream() == null)) ) {
-            saveVideoCurrPos();
-            // выберет другой поток для нового типа плеера
-            setPlayerState(PlayerState.LOADING, null);
-            playVideoItemStreams(currentVideo, ConfigOptions.SEEK_BACK_ON_RESUME_MILLIS, !exoPlayer.getPlayWhenReady());
-        }
     }
 
     @Override
@@ -609,26 +573,6 @@ public class PlayerService extends Service {
 
             // показать уведомление, когда экран плеера скрыт
             startForeground(ConfigOptions.NOTIFICATION_ID_PLAYER, buildNotification());
-
-            // Переходим в фон - по возможности (и по необходимости) переключить на дорожку аудио.
-            // Если дорожка и так аудио или оффлайн, то не переключаем - она в фоне тоже ок
-            // (то же самое: переключаем поток, если играет онлайн видео).
-            // Если пришлось переключить дорожку, то проигрывание начнется после загрузки дорожки -
-            // в этом случае повторим последние 5 секунд.
-            // Если дорожку переключать не пришлось, то проигрывание продолжится точно с места остановки.
-            // Если список потоков не загружен (currentVideo.getStreamSources() == null), начинать
-            // проигрывание здесь тоже не имеет смысла. Возможно, он сейчас в процессе загрузки
-            // в loadVideoItem(final VideoItem videoItem) и в таком случае он дальше сам вызовет
-            // playVideoItemStreams
-            if (currentVideo != null && currentVideo.getStreamSources() != null &&
-                    (currentVideo.getPlaybackStreams() == null ||
-                            (currentVideo.getPlaybackStreams() != null && currentVideo.getPlaybackStreams().getVideoStream() != null &&
-                                    currentVideo.getPlaybackStreams().getVideoStream().isOnline()))) {
-                saveVideoCurrPos();
-                // выберет другой поток для нового типа плеера
-                setPlayerState(PlayerState.LOADING, null);
-                playVideoItemStreams(currentVideo, ConfigOptions.SEEK_BACK_ON_RESUME_MILLIS, !exoPlayer.getPlayWhenReady());
-            }
         }
 
         // true, чтобы при повторном подключении был вызван onRebind
