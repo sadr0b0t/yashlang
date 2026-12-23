@@ -859,6 +859,8 @@ public class PlayerService extends Service {
                 .setCustomContentView(notificationPlayerControlsView)
                 .setCustomBigContentView(notificationPlayerControlsBigView)
                 .setContentIntent(gotoPlayerPendingIntent)
+                // без этой опции уведомление будет появляться примерно через 10 секунд
+                .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
                 .build();
     }
 
