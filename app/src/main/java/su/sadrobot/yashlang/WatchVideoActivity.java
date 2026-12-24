@@ -771,8 +771,9 @@ public class WatchVideoActivity extends AppCompatActivity {
                 }
             };
 
-            // чтобы сервис не завершался автоматически после скрытия текущего экрана плеера
             if (ConfigOptions.getBackgroundPlaybackOn(this)) {
+                // В режиме фонового проигрывания запустим или переведем сервис в такое состояние,
+                // чтобы сервис не завершался автоматически после скрытия текущего экрана плеера
                 PlayerService.cmdStartOrStick(this);
             }
             bindService(new Intent(this, PlayerService.class), playerServiceConnection,
@@ -793,11 +794,35 @@ public class WatchVideoActivity extends AppCompatActivity {
         videoPlayerView.setPlayer(null);
         videoList.setAdapter(null);
 
+        if (ConfigOptions.getBackgroundPlaybackOn(this)) {
+            // Отключение от сервиса в режиме фонового проигрывания приведет к появлению уведомления
+            // с элементами управления плеером. Поэтому будем отключаться от сервиса каждый раз,
+            // когда экран плеера просто теряет фокус - это повод перейти в режим фонового проигрывания.
+            if (playerServiceIsBound) {
+                unbindService(playerServiceConnection);
+                playerServiceIsBound = false;
+            }
+        } else {
+            // При выключенном режиме фонового проигрывания не будем так сразу отключаться от сервиса,
+            // чтобы иметь возможность продолжить проигрывание в том случае, если экран плеера вернет
+            // фокус до того, как система решит его прибить вместе с сервисом.
+            // Но поставим плеер на паузу.
+            if (playerService != null) {
+                playerService.pauseVideo();
+            }
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        // здесь мы можем быть всё еще подключены к сервису,
+        // если выключен режим фонового проигрывания
         if (playerServiceIsBound) {
             unbindService(playerServiceConnection);
             playerServiceIsBound = false;
         }
-        super.onPause();
+        super.onDestroy();
     }
 
     @Override

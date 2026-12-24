@@ -523,10 +523,6 @@ public class PlayerService extends Service {
             // поставить на паузу
             // (текущая позиция будет сохранена в обработчике события постановки на паузу)
             exoPlayer.setPlayWhenReady(false);
-
-            // вообще, сервис в режиме bind не должен быть запущен
-            // но на всякий случай все равно явно выключим
-            stopForeground(true);
         } else {
             playerType = PlayerType.BACKGROUND;
 
@@ -966,6 +962,10 @@ public class PlayerService extends Service {
 
     public RecommendationsProvider getRecommendationsProvider() {
         return recommendationsProvider;
+    }
+
+    public void pauseVideo() {
+        exoPlayer.setPlayWhenReady(false);
     }
 
     public void gotoPrevVideo() {
