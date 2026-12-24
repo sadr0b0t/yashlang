@@ -239,6 +239,8 @@ public class StreamCacheDownloadService extends Service {
                 .setSmallIcon(android.R.drawable.ic_menu_save)
                 .setContentIntent(gotoStreamCachePendingIntent)
                 .setProgress(100, cumProgressPercent, false)
+                // без этой опции уведомление будет появляться примерно через 10 секунд
+                .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
                 .build();
     }
 

@@ -323,6 +323,8 @@ public class PlaylistsImportService extends Service {
                         // значение прогресса для плейлиста не доступно, т.к. мы не знаем изначально,
                         // какого размера плейлист, а качаем его страница за страницей
                         .setProgress(0, 0, true)
+                        // без этой опции уведомление будет появляться примерно через 10 секунд
+                        .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
                         .build();
             } else {
                 final String contentTitle = getString(R.string.import_playlists_n_tasks)
@@ -342,6 +344,8 @@ public class PlaylistsImportService extends Service {
                         .setStyle(new NotificationCompat.BigTextStyle().bigText(contentText))
                         .setSmallIcon(android.R.drawable.arrow_down_float)
                         .setContentIntent(gotoImportStatusPendingIntent)
+                        // без этой опции уведомление будет появляться примерно через 10 секунд
+                        .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
                         .build();
             }
         } else {
@@ -350,6 +354,8 @@ public class PlaylistsImportService extends Service {
                     .setContentTitle(getString(R.string.import_playlists_no_tasks))
                     .setSmallIcon(android.R.drawable.arrow_down_float)
                     .setContentIntent(gotoImportStatusPendingIntent)
+                    // без этой опции уведомление будет появляться примерно через 10 секунд
+                    .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
                     .build();
         }
     }
