@@ -264,4 +264,7 @@
     <string name="task_status_msg_unexpected_import_playlist_problem">НЕОЖИДАННАЯ проблема при импортировании плейлиста</string>
     <string name="playlist_info_url_null">[локальный]</string>
     <string name="task_status_msg_playlist_url_null">Локальный плейлист не обновляем</string>
+    <string name="task_status_msg_loading_playlist_data">Загружаем данные плейлиста...</string>
+    <string name="task_status_msg_parsing_playlist">Парсим плейлист...</string>
+    <string name="task_status_msg_adding_playlist_items">Добавляем элементы плейлиста...</string>
 </resources>

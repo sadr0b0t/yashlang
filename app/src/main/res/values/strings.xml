@@ -264,4 +264,7 @@
     <string name="task_status_msg_unexpected_import_playlist_problem">UNEXPECTED import playlist problem</string>
     <string name="playlist_info_url_null">[local]</string>
     <string name="task_status_msg_playlist_url_null">Local playlist can\'t be updated</string>
+    <string name="task_status_msg_loading_playlist_data">Loading playlist data...</string>
+    <string name="task_status_msg_parsing_playlist">Parsing playlist...</string>
+    <string name="task_status_msg_adding_playlist_items">Adding playlist items...</string>
 </resources>

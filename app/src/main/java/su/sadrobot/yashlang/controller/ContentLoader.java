@@ -297,7 +297,6 @@ public class ContentLoader {
     }
 
     public long addPlaylistFromYashlangJson(final Context context, final String plUrl, final TaskController taskController) {
-        long playlistId = PlaylistInfo.ID_NONE;
         if (taskController.isCanceled()) {
             // отменили задачу до того, как начали
             return PlaylistInfo.ID_NONE;
@@ -305,52 +304,92 @@ public class ContentLoader {
 
         taskController.setRunning(true);
 
+        final AtomicLong plId = new AtomicLong(PlaylistInfo.ID_NONE);
+
         final VideoDatabase videodb = VideoDatabase.getDbInstance(context);
+
         try {
-            final String loadedFileContent = DataIO.loadFromUrl(context, plUrl);
-            final DataIO.PlaylistInfoWithVideoItems playlistWithVideos = DataIO.loadVideoItemsFromJSON(loadedFileContent);
+            videodb.runInTransaction(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        taskController.setStatusMsg(context.getString(R.string.task_status_msg_loading_playlist_data));
+                        final String loadedFileContent = DataIO.loadFromUrl(context, plUrl);
+                        // это пользователь скорее всего не успеет увидеть
+                        taskController.setStatusMsg(context.getString(R.string.task_status_msg_parsing_playlist));
+                        final DataIO.PlaylistInfoWithVideoItems playlistWithVideos = DataIO.loadVideoItemsFromJSON(loadedFileContent);
+                        // это пользователь скорее всего тоже не успеет увидеть
+                        taskController.setStatusMsg(context.getString(R.string.task_status_msg_adding_playlist_items));
 
-            final List<VideoItem> videoItems = new ArrayList<>();
-            videoItems.addAll(playlistWithVideos.getVideoItems());
+                        final List<VideoItem> videoItems = new ArrayList<>();
+                        videoItems.addAll(playlistWithVideos.getVideoItems());
 
-            // создадим запись в таблице плейлистов, чтобы был id
-            playlistId = videodb.playlistInfoDao().insert(
-                    playlistWithVideos.getPlaylistInfo());
-            for (final VideoItem videoItem : videoItems) {
-                videoItem.setPlaylistId(playlistId);
-                long videoItemId = videodb.videoItemDao().insert(videoItem);
+                        // создадим запись в таблице плейлистов, чтобы был id
+                        final long _plId = videodb.playlistInfoDao().insert(
+                                playlistWithVideos.getPlaylistInfo());
+                        for (final VideoItem videoItem : videoItems) {
+                            // здесь можно было бы выставить статус taskController в духе "добавляю элемент-x"
+                            // или проверить задачу на canceled, но крайне маловероятно, что пользователь
+                            // что-то успеет увидеть, пока работает этот цикл, - здесь нет сетевых операций,
+                            // поэтому он должен пролететь достаточно быстро
 
-                // теперь сохраним в базу потоки добавленного ролика
-                for (final StreamHelper.StreamInfo streamInfo : videoItem.getStreamSources().getVideoStreams()) {
-                    final StreamSource streamSource = new StreamSource();
+                            videoItem.setPlaylistId(_plId);
+                            long videoItemId = videodb.videoItemDao().insert(videoItem);
 
-                    streamSource.setVideoId(videoItemId);
-                    streamSource.setUrl(streamInfo.getUrl());
-                    streamSource.setStreamType(streamInfo.getStreamType());
-                    streamSource.setFormatName(streamInfo.getFormatName());
-                    streamSource.setFormatSuffix(streamInfo.getFormatSuffix());
-                    streamSource.setResolution(streamInfo.getResolution());
+                            // теперь сохраним в базу потоки добавленного ролика
+                            for (final StreamHelper.StreamInfo streamInfo : videoItem.getStreamSources().getVideoStreams()) {
+                                final StreamSource streamSource = new StreamSource();
 
-                    videodb.streamSourceDao().insert(streamSource);
+                                streamSource.setVideoId(videoItemId);
+                                streamSource.setUrl(streamInfo.getUrl());
+                                streamSource.setStreamType(streamInfo.getStreamType());
+                                streamSource.setFormatName(streamInfo.getFormatName());
+                                streamSource.setFormatSuffix(streamInfo.getFormatSuffix());
+                                streamSource.setResolution(streamInfo.getResolution());
+
+                                videodb.streamSourceDao().insert(streamSource);
+                            }
+
+                            for (final StreamHelper.StreamInfo streamInfo : videoItem.getStreamSources().getAudioStreams()) {
+                                final StreamSource streamSource = new StreamSource();
+
+                                streamSource.setVideoId(videoItemId);
+                                streamSource.setUrl(streamInfo.getUrl());
+                                streamSource.setStreamType(streamInfo.getStreamType());
+                                streamSource.setFormatName(streamInfo.getFormatName());
+                                streamSource.setFormatSuffix(streamInfo.getFormatSuffix());
+                                streamSource.setResolution(streamInfo.getResolution());
+
+                                videodb.streamSourceDao().insert(streamSource);
+                            }
+                        }
+
+                        // ставим plId здесь, т.к. здесь уже точно все в порядке
+                        plId.set(_plId);
+                        taskController.setStatusMsg(context.getString(R.string.task_status_msg_playlist_added_n_items)
+                                .replace("%s", String.valueOf(videoItems.size())));
+                    } catch(final IOException | JSONException e) {
+                        taskController.setStatusMsg(context.getString(R.string.task_status_msg_error_loading_playlist), e);
+                        throw new InterruptTransactionException(e);
+                    }
                 }
-
-                for (final StreamHelper.StreamInfo streamInfo : videoItem.getStreamSources().getAudioStreams()) {
-                    final StreamSource streamSource = new StreamSource();
-
-                    streamSource.setVideoId(videoItemId);
-                    streamSource.setUrl(streamInfo.getUrl());
-                    streamSource.setStreamType(streamInfo.getStreamType());
-                    streamSource.setFormatName(streamInfo.getFormatName());
-                    streamSource.setFormatSuffix(streamInfo.getFormatSuffix());
-                    streamSource.setResolution(streamInfo.getResolution());
-
-                    videodb.streamSourceDao().insert(streamSource);
-                }
-            }
-        } catch(Exception e) {
+            });
+        } catch (final InterruptTransactionException e) {
+            // штатное прерывание транзакции из-за ошибки в процессе выполнения или отмены
+            // (если была ошибка, то она уже поймана внутри)
+            // статус taskController уже выставлен внутри
+        } catch (final SQLException e) {
+            // нештатная ошибка обращения к базе данных внутри транзакции
+            taskController.setStatusMsg(context.getString(R.string.task_status_msg_unexpected_db_problem), e);
+            e.printStackTrace();
+        }  catch (final Exception e) {
+            // нештатная ошибка внутри транзакции
+            taskController.setStatusMsg(context.getString(R.string.task_status_msg_unexpected_import_playlist_problem), e);
             e.printStackTrace();
         }
-        return playlistId;
+        taskController.setAttr(TASK_CONTROLLER_ATTR_PLAYLIST_ID, plId.get());
+        taskController.setRunning(false);
+        return plId.get();
     }
 
     public long addPlaylistFromNewPipeExtractor(final Context context, final String plUrl, final TaskController taskController) {
